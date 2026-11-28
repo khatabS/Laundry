@@ -3,179 +3,522 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>إدارة المغسلة</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نظام إدارة المغسلة</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f5f8;color:#202938}
-header{background:#142d4e;color:white;padding:18px;text-align:center}
-.container{max-width:1000px;margin:20px auto;padding:15px}
-.card{background:white;border-radius:14px;padding:18px;margin-bottom:15px;box-shadow:0 3px 12px #0000000c}
-input,select,textarea,button{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:8px;font-size:15px}
-button{background:#147d75;color:white;border:0;cursor:pointer;font-weight:bold}
-button.secondary{background:#243c59}
-button.danger{background:#bd3c3c}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.stat{background:#eaf5f3;padding:15px;border-radius:10px;text-align:center}
-.stat strong{display:block;font-size:25px;color:#147d75;margin-top:8px}
-table{width:100%;border-collapse:collapse;min-width:650px}
-th,td{padding:11px;border-bottom:1px solid #eee;text-align:right}
-th{background:#edf2f7}
+body{margin:0;background:#f2f5f8;color:#253247;font-family:Arial,sans-serif}
+header{background:#142d4e;color:white;padding:20px;text-align:center}
+header h2{margin:0 0 7px}
+.container{max-width:1100px;margin:20px auto;padding:12px}
+.card{background:white;border-radius:13px;padding:17px;margin-bottom:15px;box-shadow:0 3px 12px #0001}
+input,select,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #dce2e9;border-radius:8px;font-size:15px;background:white}
+button{border:0;border-radius:8px;padding:12px 15px;background:#147d75;color:white;font-weight:bold;cursor:pointer;margin:4px 0}
+button.secondary{background:#29415f}
+button.danger{background:#b83d48}
+button.light{background:#e8f1f0;color:#147d75}
+button:disabled{opacity:.5;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}
+.stats{background:#eaf5f3;padding:15px;border-radius:10px;text-align:center}
+.stats strong{display:block;font-size:25px;color:#147d75;margin-top:8px}
+.hidden{display:none!important}
+.small{font-size:13px;color:#697586}
+.message{padding:9px;border-radius:7px;margin-top:8px}
 .table-wrap{overflow-x:auto}
-.hidden{display:none}
-.small{font-size:13px;color:#667085}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:11px;border-bottom:1px solid #e9edf1;text-align:right}
+th{background:#edf2f7}
+.nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px}
+.nav button{width:100%}
+.user-item{border:1px solid #e4e8ed;border-radius:9px;padding:12px;margin:9px 0}
+.user-item p{margin:7px 0}
+.badge{display:inline-block;padding:5px 9px;background:#eaf5f3;color:#147d75;border-radius:20px;font-size:12px}
+.badge.off{background:#fcebec;color:#b83d48}
+@media(max-width:600px){.container{padding:8px}.card{padding:13px}}
 </style>
 </head>
 <body>
 
 <header>
 <h2>نظام إدارة المغسلة</h2>
-<div id="userInfo">إدارة الفروع والطلبات والفواتير</div>
+<div id="userInfo">إدارة الطلبات والفروع والموظفين</div>
 </header>
 
 <div class="container">
 
+<!-- تسجيل الدخول -->
 <section id="loginSection" class="card">
 <h3>تسجيل الدخول</h3>
 <input id="email" type="email" placeholder="البريد الإلكتروني">
 <input id="password" type="password" placeholder="كلمة المرور">
-<button onclick="login()">دخول</button>
+<button style="width:100%" onclick="login()">تسجيل الدخول</button>
 <p id="loginMessage" class="small"></p>
 </section>
 
+<!-- لوحة التحكم -->
 <section id="appSection" class="hidden">
 
 <div class="card">
 <div class="grid">
-<div class="stat">إجمالي الطلبات<strong id="totalOrders">0</strong></div>
-<div class="stat">طلبات جديدة<strong id="newOrders">0</strong></div>
-<div class="stat">جاهزة للتسليم<strong id="readyOrders">0</strong></div>
+<div class="stats">إجمالي الطلبات<strong id="totalOrders">0</strong></div>
+<div class="stats">طلبات جديدة<strong id="newOrders">0</strong></div>
+<div class="stats">طلبات جاهزة<strong id="readyOrders">0</strong></div>
 </div>
 </div>
 
 <div class="card">
-<div class="grid">
+<div class="nav">
 <button onclick="showPanel('ordersPanel')">الطلبات</button>
 <button onclick="showPanel('addPanel')">طلب جديد</button>
 <button onclick="showPanel('customersPanel')">العملاء</button>
 <button onclick="showPanel('reportsPanel')">التقارير</button>
-<button class="secondary" onclick="logout()">تسجيل الخروج</button>
+<button id="usersNav" class="hidden" onclick="openUsers()">إدارة المستخدمين</button>
+<button class="secondary" onclick="logout()">خروج</button>
 </div>
 </div>
 
+<!-- الطلبات -->
 <div id="ordersPanel" class="card">
 <h3>طلبات المغسلة</h3>
-<button onclick="loadOrders()">تحديث الطلبات</button>
+<button class="light" onclick="loadOrders()">تحديث الطلبات</button>
 <div class="table-wrap">
 <table>
-<thead><tr>
-<th>رقم الطلب</th><th>العميل</th><th>الهاتف</th>
-<th>الخدمة</th><th>المبلغ</th><th>الحالة</th>
-</tr></thead>
+<thead>
+<tr>
+<th>رقم الطلب</th>
+<th>العميل</th>
+<th>الهاتف</th>
+<th>الخدمة</th>
+<th>المبلغ</th>
+<th>الحالة</th>
+</tr>
+</thead>
 <tbody id="ordersBody"></tbody>
 </table>
 </div>
 <p id="ordersMessage" class="small"></p>
 </div>
 
+<!-- إضافة طلب -->
 <div id="addPanel" class="card hidden">
 <h3>إضافة طلب جديد</h3>
+
+<div id="ownerBranchArea" class="hidden">
+<label>اختر الفرع</label>
+<select id="orderBranch"></select>
+</div>
+
 <input id="customerName" placeholder="اسم العميل">
 <input id="customerPhone" placeholder="رقم الهاتف">
 <input id="serviceName" placeholder="الخدمة">
 <input id="quantity" type="number" min="1" value="1" placeholder="الكمية">
 <input id="unitPrice" type="number" min="0" step="0.001" placeholder="سعر الوحدة">
 <input id="discount" type="number" min="0" step="0.001" value="0" placeholder="الخصم">
+
 <label>موعد التسليم</label>
 <input id="dueDate" type="datetime-local">
+
 <textarea id="notes" placeholder="ملاحظات"></textarea>
-<button onclick="addOrder()">حفظ الطلب</button>
+
+<button style="width:100%" onclick="addOrder()">حفظ الطلب</button>
 <p id="addMessage" class="small"></p>
 </div>
 
+<!-- العملاء -->
 <div id="customersPanel" class="card hidden">
 <h3>العملاء</h3>
-<button onclick="loadCustomers()">عرض العملاء</button>
+<button class="light" onclick="loadCustomers()">عرض العملاء</button>
 <div id="customersList"></div>
 </div>
 
+<!-- التقارير -->
 <div id="reportsPanel" class="card hidden">
 <h3>التقارير</h3>
-<p>إجمالي عدد الطلبات: <strong id="reportCount">0</strong></p>
-<p>إجمالي قيمة الطلبات: <strong id="reportTotal">0</strong> ر.ع</p>
-<button onclick="loadOrders()">تحديث التقرير</button>
+<p>عدد الطلبات: <strong id="reportCount">0</strong></p>
+<p>إجمالي قيمة الطلبات: <strong id="reportTotal">0.000</strong> ر.ع</p>
+<button class="light" onclick="loadOrders()">تحديث التقرير</button>
+</div>
+
+<!-- إدارة المستخدمين -->
+<div id="usersPanel" class="card hidden">
+<h3>إدارة المستخدمين</h3>
+<p class="small">إضافة الموظفين ومديري الفروع وتحديد صلاحياتهم.</p>
+
+<h4>إضافة مستخدم جديد</h4>
+
+<input id="newFullName" placeholder="اسم الموظف">
+<input id="newEmail" type="email" placeholder="البريد الإلكتروني">
+<input id="newPassword" type="password" placeholder="كلمة المرور (8 أحرف على الأقل)">
+
+<label>نوع الصلاحية</label>
+<select id="newRole">
+<option value="staff">موظف</option>
+<option value="branch_manager">مدير فرع</option>
+</select>
+
+<label>الفرع</label>
+<select id="newBranch">
+<option value="">جارٍ تحميل الفروع...</option>
+</select>
+
+<button style="width:100%" onclick="createEmployee()">إنشاء حساب المستخدم</button>
+<p id="userMessage" class="small"></p>
+
+<hr>
+
+<h4>المستخدمون المسجلون</h4>
+<button class="light" onclick="loadUsersList()">تحديث القائمة</button>
+<div id="usersList"></div>
 </div>
 
 </section>
 </div>
 
 <script>
+/* إعداد Supabase */
 const SUPABASE_URL = "https://tnwjnsulimaafmpjaniq.supabase.co";
 const SUPABASE_KEY = "sb_publishable_FcTbrCwFtmPHnQV-2I5ijA_JJlBrdI4";
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
 let currentUser = null;
 let currentProfile = null;
 let ordersCache = [];
+let branchesCache = [];
 
+/* تسجيل الدخول */
 async function login(){
  const email = document.getElementById("email").value.trim();
  const password = document.getElementById("password").value;
  const msg = document.getElementById("loginMessage");
+
+ if(!email || !password){
+  msg.textContent = "أدخل البريد الإلكتروني وكلمة المرور";
+  return;
+ }
+
  msg.textContent = "جارٍ تسجيل الدخول...";
 
- const {data,error} = await db.auth.signInWithPassword({email,password});
- if(error){msg.textContent = "تعذر تسجيل الدخول: " + error.message;return;}
+ const {data,error} = await db.auth.signInWithPassword({
+  email,password
+ });
+
+ if(error){
+  msg.textContent = "تعذر الدخول: " + error.message;
+  return;
+ }
 
  currentUser = data.user;
  await loadProfile();
 }
 
+/* تحميل ملف المستخدم */
 async function loadProfile(){
- const {data,error} = await db.from("profiles")
- .select("full_name,role,branch_id,is_active")
- .eq("id",currentUser.id).single();
+ const {data,error} = await db
+  .from("profiles")
+  .select("full_name,role,branch_id,is_active")
+  .eq("id",currentUser.id)
+  .single();
 
  if(error || !data){
   document.getElementById("loginMessage").textContent =
-  "لم يتم العثور على ملف المستخدم في جدول profiles.";
+   "لم يتم العثور على ملف المستخدم في profiles";
+  await db.auth.signOut();
   return;
  }
 
  if(!data.is_active){
   document.getElementById("loginMessage").textContent =
-  "هذا الحساب غير نشط. يرجى مراجعة المالك.";
+   "هذا الحساب غير نشط. يرجى مراجعة المالك.";
   await db.auth.signOut();
   return;
  }
 
  currentProfile = data;
+
  document.getElementById("loginSection").classList.add("hidden");
  document.getElementById("appSection").classList.remove("hidden");
+
  document.getElementById("userInfo").textContent =
- (data.full_name || "مستخدم") + " — " + data.role;
+  (data.full_name || "مستخدم") + " - " + data.role;
+
+ if(data.role === "owner"){
+  document.getElementById("usersNav").classList.remove("hidden");
+  await loadBranchesForUsers();
+  await loadBranchesForOrders();
+ }
 
  await loadOrders();
 }
 
+/* التنقل */
 function showPanel(id){
- ["ordersPanel","addPanel","customersPanel","reportsPanel"].forEach(x=>{
-  document.getElementById(x).classList.add("hidden");
+ const panels = [
+  "ordersPanel","addPanel","customersPanel",
+  "reportsPanel","usersPanel"
+ ];
+
+ panels.forEach(panel=>{
+  document.getElementById(panel).classList.add("hidden");
  });
+
  document.getElementById(id).classList.remove("hidden");
 }
 
+/* تحميل الفروع لإدارة المستخدمين */
+async function loadBranchesForUsers(){
+ const select = document.getElementById("newBranch");
+
+ const {data,error} = await db
+  .from("branches")
+  .select("id,name")
+  .eq("is_active",true)
+  .order("name");
+
+ if(error){
+  select.innerHTML = '<option value="">تعذر تحميل الفروع</option>';
+  return;
+ }
+
+ branchesCache = data || [];
+ select.innerHTML = "";
+
+ if(!branchesCache.length){
+  select.innerHTML = '<option value="">لا توجد فروع نشطة</option>';
+  return;
+ }
+
+ branchesCache.forEach(branch=>{
+  const option = document.createElement("option");
+  option.value = branch.id;
+  option.textContent = branch.name;
+  select.appendChild(option);
+ });
+}
+
+/* تحميل فروع الطلبات */
+async function loadBranchesForOrders(){
+ const area = document.getElementById("ownerBranchArea");
+ const select = document.getElementById("orderBranch");
+
+ area.classList.remove("hidden");
+ select.innerHTML = "";
+
+ const {data,error} = await db
+  .from("branches")
+  .select("id,name")
+  .eq("is_active",true)
+  .order("name");
+
+ if(error || !data){
+  select.innerHTML = '<option value="">تعذر تحميل الفروع</option>';
+  return;
+ }
+
+ data.forEach(branch=>{
+  const option = document.createElement("option");
+  option.value = branch.id;
+  option.textContent = branch.name;
+  select.appendChild(option);
+ });
+}
+
+/* فتح إدارة المستخدمين */
+async function openUsers(){
+ if(!currentProfile || currentProfile.role !== "owner"){
+  alert("هذه الصفحة للمالك فقط");
+  return;
+ }
+
+ showPanel("usersPanel");
+ await loadBranchesForUsers();
+ await loadUsersList();
+}
+
+/* إنشاء حساب موظف */
+async function createEmployee(){
+ const message = document.getElementById("userMessage");
+
+ if(!currentProfile || currentProfile.role !== "owner"){
+  message.textContent = "هذه الصلاحية للمالك فقط";
+  return;
+ }
+
+ const full_name = document.getElementById("newFullName").value.trim();
+ const email = document.getElementById("newEmail").value.trim();
+ const password = document.getElementById("newPassword").value;
+ const role = document.getElementById("newRole").value;
+ const branch_id = document.getElementById("newBranch").value;
+
+ if(!full_name || !email || !password || !branch_id){
+  message.textContent = "يرجى تعبئة جميع البيانات";
+  return;
+ }
+
+ if(password.length < 8){
+  message.textContent = "كلمة المرور يجب أن تكون 8 أحرف على الأقل";
+  return;
+ }
+
+ const button = document.querySelector("#usersPanel button[onclick='createEmployee()']");
+ button.disabled = true;
+ message.textContent = "جارٍ إنشاء الحساب...";
+
+ try{
+  const {data,error} = await db.functions.invoke("create-user",{
+   body:{
+    full_name,
+    email,
+    password,
+    role,
+    branch_id
+   }
+  });
+
+  if(error){
+   message.textContent = "تعذر إنشاء الحساب: " + error.message;
+   return;
+  }
+
+  if(data && data.error){
+   message.textContent = data.error;
+   return;
+  }
+
+  message.textContent = "تم إنشاء حساب المستخدم بنجاح";
+
+  document.getElementById("newFullName").value = "";
+  document.getElementById("newEmail").value = "";
+  document.getElementById("newPassword").value = "";
+
+  await loadUsersList();
+
+ }catch(err){
+  message.textContent = "حدث خطأ: " + err.message;
+ }finally{
+  button.disabled = false;
+ }
+}
+
+/* عرض قائمة المستخدمين */
+async function loadUsersList(){
+ const list = document.getElementById("usersList");
+
+ if(!currentProfile || currentProfile.role !== "owner"){
+  list.textContent = "غير مصرح لك بعرض المستخدمين";
+  return;
+ }
+
+ list.textContent = "جارٍ تحميل المستخدمين...";
+
+ const {data,error} = await db
+  .from("profiles")
+  .select("id,full_name,role,is_active,branch_id,created_at")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  list.textContent = "تعذر تحميل القائمة: " + error.message;
+  return;
+ }
+
+ const {data:branches} = await db
+  .from("branches")
+  .select("id,name");
+
+ const branchNames = {};
+ (branches || []).forEach(b=>{
+  branchNames[b.id] = b.name;
+ });
+
+ list.innerHTML = "";
+
+ if(!data || !data.length){
+  list.textContent = "لا يوجد مستخدمون";
+  return;
+ }
+
+ data.forEach(user=>{
+  const item = document.createElement("div");
+  item.className = "user-item";
+
+  const name = document.createElement("strong");
+  name.textContent = user.full_name || "بدون اسم";
+
+  const role = document.createElement("p");
+  role.textContent =
+   user.role === "owner" ? "المالك" :
+   user.role === "branch_manager" ? "مدير فرع" : "موظف";
+
+  const branch = document.createElement("p");
+  branch.textContent =
+   "الفرع: " + (user.role === "owner"
+    ? "جميع الفروع"
+    : branchNames[user.branch_id] || "غير محدد");
+
+  const status = document.createElement("span");
+  status.className = user.is_active ? "badge" : "badge off";
+  status.textContent = user.is_active ? "نشط" : "معطل";
+
+  item.append(name,role,branch,status);
+
+  if(user.role !== "owner"){
+   const btn = document.createElement("button");
+   btn.className = user.is_active ? "danger" : "light";
+   btn.textContent = user.is_active ? "تعطيل الحساب" : "تفعيل الحساب";
+   btn.onclick = ()=>toggleUser(user.id,!user.is_active);
+   item.appendChild(btn);
+  }
+
+  list.appendChild(item);
+ });
+}
+
+/* تفعيل وتعطيل المستخدم */
+async function toggleUser(userId,active){
+ if(!currentProfile || currentProfile.role !== "owner"){
+  alert("هذه الصلاحية للمالك فقط");
+  return;
+ }
+
+ const confirmText = active
+  ? "هل تريد تفعيل هذا الحساب؟"
+  : "هل تريد تعطيل هذا الحساب؟";
+
+ if(!confirm(confirmText)) return;
+
+ const {error} = await db
+  .from("profiles")
+  .update({is_active:active})
+  .eq("id",userId)
+  .neq("role","owner");
+
+ if(error){
+  alert("تعذر تحديث الحساب: " + error.message);
+  return;
+ }
+
+ await loadUsersList();
+}
+
+/* تحميل الطلبات */
 async function loadOrders(){
  if(!currentProfile)return;
 
- let query = db.from("orders").select("*").order("received_at",{ascending:false});
+ let query = db
+  .from("orders")
+  .select("*")
+  .order("received_at",{ascending:false});
+
  if(currentProfile.role !== "owner"){
   query = query.eq("branch_id",currentProfile.branch_id);
  }
 
  const {data,error} = await query;
+
  if(error){
   document.getElementById("ordersMessage").textContent = error.message;
   return;
@@ -185,6 +528,7 @@ async function loadOrders(){
  renderOrders();
 }
 
+/* عرض الطلبات */
 function renderOrders(){
  const body = document.getElementById("ordersBody");
  body.innerHTML = "";
@@ -206,7 +550,7 @@ function renderOrders(){
    tr.appendChild(td);
   });
 
-  const statusCell = document.createElement("td");
+  const cell = document.createElement("td");
   const select = document.createElement("select");
 
   const statuses = [
@@ -222,30 +566,39 @@ function renderOrders(){
    const option = document.createElement("option");
    option.value = value;
    option.textContent = label;
-   if(order.status === value) option.selected = true;
+   option.selected = order.status === value;
    select.appendChild(option);
   });
 
   select.onchange = ()=>updateStatus(order.id,select.value);
-  statusCell.appendChild(select);
-  tr.appendChild(statusCell);
+  cell.appendChild(select);
+  tr.appendChild(cell);
   body.appendChild(tr);
  });
 
  document.getElementById("totalOrders").textContent = ordersCache.length;
  document.getElementById("newOrders").textContent =
- ordersCache.filter(o=>o.status==="new").length;
+  ordersCache.filter(o=>o.status==="new").length;
  document.getElementById("readyOrders").textContent =
- ordersCache.filter(o=>o.status==="ready").length;
+  ordersCache.filter(o=>o.status==="ready").length;
 
  document.getElementById("reportCount").textContent = ordersCache.length;
- const total = ordersCache.reduce((sum,o)=>sum+Number(o.total||0),0);
+
+ const total = ordersCache.reduce(
+  (sum,o)=>sum+Number(o.total || 0),0
+ );
+
  document.getElementById("reportTotal").textContent = total.toFixed(3);
 }
 
+/* إضافة طلب */
 async function addOrder(){
  const msg = document.getElementById("addMessage");
- if(!currentProfile){msg.textContent="يرجى تسجيل الدخول أولاً";return;}
+
+ if(!currentProfile){
+  msg.textContent = "يرجى تسجيل الدخول";
+  return;
+ }
 
  const name = document.getElementById("customerName").value.trim();
  const phone = document.getElementById("customerPhone").value.trim();
@@ -254,21 +607,19 @@ async function addOrder(){
  const price = Number(document.getElementById("unitPrice").value);
  const discount = Number(document.getElementById("discount").value || 0);
 
- if(!name || !phone || !service || quantity < 1 || price < 0){
-  msg.textContent = "يرجى إدخال بيانات الطلب بشكل صحيح";
-  return;
- }
-
- if(currentProfile.role !== "owner" && !currentProfile.branch_id){
-  msg.textContent = "حسابك غير مرتبط بفرع";
+ if(!name || !phone || !service || quantity < 1 || price < 0 || discount < 0){
+  msg.textContent = "يرجى التأكد من إدخال البيانات بشكل صحيح";
   return;
  }
 
  const branchId = currentProfile.role === "owner"
-  ? await getOwnerBranch()
+  ? document.getElementById("orderBranch").value
   : currentProfile.branch_id;
 
- if(!branchId){msg.textContent="لم يتم العثور على فرع لهذا الطلب";return;}
+ if(!branchId){
+  msg.textContent = "لم يتم العثور على فرع لهذا الطلب";
+  return;
+ }
 
  const total = Math.max(0,quantity*price-discount);
 
@@ -288,74 +639,92 @@ async function addOrder(){
  };
 
  const {error} = await db.from("orders").insert(payload);
- if(error){msg.textContent="خطأ: "+error.message;return;}
 
- msg.textContent="تم حفظ الطلب بنجاح";
- ["customerName","customerPhone","serviceName","unitPrice","notes","dueDate"].forEach(id=>{
-  document.getElementById(id).value="";
+ if(error){
+  msg.textContent = "تعذر حفظ الطلب: " + error.message;
+  return;
+ }
+
+ msg.textContent = "تم حفظ الطلب بنجاح";
+
+ ["customerName","customerPhone","serviceName",
+  "unitPrice","notes","dueDate"].forEach(id=>{
+   document.getElementById(id).value = "";
  });
- document.getElementById("quantity").value=1;
- document.getElementById("discount").value=0;
+
+ document.getElementById("quantity").value = 1;
+ document.getElementById("discount").value = 0;
 
  await loadOrders();
  showPanel("ordersPanel");
 }
 
-async function getOwnerBranch(){
- const {data,error} = await db.from("branches")
- .select("id").eq("is_active",true).limit(1).maybeSingle();
-
- if(error || !data)return null;
- return data.id;
-}
-
+/* تحديث حالة الطلب */
 async function updateStatus(id,status){
- const {error} = await db.from("orders")
- .update({status}).eq("id",id);
+ const {error} = await db
+  .from("orders")
+  .update({status})
+  .eq("id",id);
 
  if(error){
-  alert("تعذر تحديث الحالة: "+error.message);
+  alert("تعذر تحديث الحالة: " + error.message);
  }else{
   await loadOrders();
  }
 }
 
+/* العملاء */
 async function loadCustomers(){
  const list = document.getElementById("customersList");
  list.textContent = "جارٍ تحميل العملاء...";
 
- let query = db.from("customers").select("*").order("created_at",{ascending:false});
+ let query = db
+  .from("customers")
+  .select("*")
+  .order("created_at",{ascending:false});
+
  if(currentProfile.role !== "owner"){
   query = query.eq("branch_id",currentProfile.branch_id);
  }
 
  const {data,error} = await query;
- if(error){list.textContent=error.message;return;}
 
- list.innerHTML="";
- (data||[]).forEach(customer=>{
-  const div=document.createElement("div");
-  div.className="card";
-  const name=document.createElement("strong");
-  name.textContent=customer.full_name || "";
-  const phone=document.createElement("p");
-  phone.textContent=customer.phone || "";
+ if(error){
+  list.textContent = error.message;
+  return;
+ }
+
+ list.innerHTML = "";
+
+ (data || []).forEach(customer=>{
+  const div = document.createElement("div");
+  div.className = "user-item";
+
+  const name = document.createElement("strong");
+  name.textContent = customer.full_name || "";
+
+  const phone = document.createElement("p");
+  phone.textContent = customer.phone || "";
+
   div.append(name,phone);
   list.appendChild(div);
  });
 }
 
+/* تسجيل الخروج */
 async function logout(){
  await db.auth.signOut();
  location.reload();
 }
 
-db.auth.getSession().then(async ({data})=>{
- if(data.session){
-  currentUser=data.session.user;
-  await loadProfile();
- }
+/* استعادة الجلسة */
+db.auth.getSession().then(async ({data,error})=>{
+ if(error || !data.session)return;
+
+ currentUser = data.session.user;
+ await loadProfile();
 });
 </script>
 </body>
-</html>
+                                            </html>
+                                            
