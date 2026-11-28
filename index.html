@@ -3,178 +3,359 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Video Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إدارة المغسلة</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b1020;color:#fff;font-family:Arial,Tahoma,sans-serif}
-header{padding:20px;background:#141c31;text-align:center}
-.logo{font-size:25px;font-weight:bold}
-.logo span{color:#28c6b7}
-main{max-width:850px;margin:25px auto;padding:15px}
-.panel{background:#141c31;border:1px solid #293550;border-radius:16px;padding:22px;margin-bottom:20px}
-h1,h2{text-align:center}
-p{color:#b4bfd5;line-height:1.8}
-label{display:block;margin:14px 0 8px;font-weight:bold}
-textarea,select,input{width:100%;padding:13px;border-radius:9px;background:#0b1428;color:white;border:1px solid #293550;font:inherit}
-textarea{min-height:130px;resize:vertical}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-button{padding:14px 18px;border:0;border-radius:10px;cursor:pointer;font-weight:bold;margin-top:15px}
-.primary{background:#8067ff;color:white;width:100%;font-size:17px}
-.secondary{background:#293550;color:white}
-.result{background:#0b1428;padding:15px;border-radius:10px;white-space:pre-wrap;line-height:1.8}
-#status{display:none;text-align:center;padding:20px;background:#1b2640;border-radius:10px;margin-top:18px}
-.loader{width:35px;height:35px;border:4px solid #45516b;border-top-color:#28c6b7;border-radius:50%;animation:spin 1s linear infinite;margin:12px auto}
-@keyframes spin{to{transform:rotate(360deg)}}
-video{width:100%;border-radius:12px;margin-top:15px;background:#000}
-.note{font-size:13px;color:#9eabc3}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5f8;color:#202938}
+header{background:#142d4e;color:white;padding:18px;text-align:center}
+.container{max-width:1000px;margin:20px auto;padding:15px}
+.card{background:white;border-radius:14px;padding:18px;margin-bottom:15px;box-shadow:0 3px 12px #0000000c}
+input,select,textarea,button{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:8px;font-size:15px}
+button{background:#147d75;color:white;border:0;cursor:pointer;font-weight:bold}
+button.secondary{background:#243c59}
+button.danger{background:#bd3c3c}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:#eaf5f3;padding:15px;border-radius:10px;text-align:center}
+.stat strong{display:block;font-size:25px;color:#147d75;margin-top:8px}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:11px;border-bottom:1px solid #eee;text-align:right}
+th{background:#edf2f7}
+.table-wrap{overflow-x:auto}
 .hidden{display:none}
-@media(max-width:550px){.grid{grid-template-columns:1fr}.panel{padding:16px}}
+.small{font-size:13px;color:#667085}
 </style>
 </head>
 <body>
 
 <header>
-<div class="logo">AI <span>Video Studio</span></div>
-<p>اكتب فكرتك وحوّلها إلى فيديو بالذكاء الاصطناعي</p>
+<h2>نظام إدارة المغسلة</h2>
+<div id="userInfo">إدارة الفروع والطلبات والفواتير</div>
 </header>
 
-<main>
-<section class="panel">
-<h1>إنشاء فيديو جديد</h1>
+<div class="container">
 
-<label>وصف الفيديو</label>
-<textarea id="prompt" placeholder="مثال: شلال جميل وسط غابة خضراء، تصوير سينمائي..."></textarea>
+<section id="loginSection" class="card">
+<h3>تسجيل الدخول</h3>
+<input id="email" type="email" placeholder="البريد الإلكتروني">
+<input id="password" type="password" placeholder="كلمة المرور">
+<button onclick="login()">دخول</button>
+<p id="loginMessage" class="small"></p>
+</section>
 
+<section id="appSection" class="hidden">
+
+<div class="card">
 <div class="grid">
-<div>
-<label>نمط الفيديو</label>
-<select id="style">
-<option value="cinematic">سينمائي</option>
-<option value="realistic">واقعي</option>
-<option value="animation">رسوم متحركة</option>
-<option value="3d">ثلاثي الأبعاد</option>
-<option value="anime">أنمي</option>
-</select>
-</div>
-<div>
-<label>أبعاد الفيديو</label>
-<select id="ratio">
-<option value="16:9">16:9 أفقي</option>
-<option value="9:16">9:16 عمودي</option>
-<option value="1:1">1:1 مربع</option>
-</select>
+<div class="stat">إجمالي الطلبات<strong id="totalOrders">0</strong></div>
+<div class="stat">طلبات جديدة<strong id="newOrders">0</strong></div>
+<div class="stat">جاهزة للتسليم<strong id="readyOrders">0</strong></div>
 </div>
 </div>
 
-<label>مدة الفيديو</label>
-<select id="duration">
-<option value="5">5 ثوانٍ</option>
-<option value="10">10 ثوانٍ</option>
-<option value="15">15 ثانية</option>
-</select>
+<div class="card">
+<div class="grid">
+<button onclick="showPanel('ordersPanel')">الطلبات</button>
+<button onclick="showPanel('addPanel')">طلب جديد</button>
+<button onclick="showPanel('customersPanel')">العملاء</button>
+<button onclick="showPanel('reportsPanel')">التقارير</button>
+<button class="secondary" onclick="logout()">تسجيل الخروج</button>
+</div>
+</div>
 
-<button class="primary" id="generate" onclick="generateVideo()">🎬 توليد الفيديو</button>
+<div id="ordersPanel" class="card">
+<h3>طلبات المغسلة</h3>
+<button onclick="loadOrders()">تحديث الطلبات</button>
+<div class="table-wrap">
+<table>
+<thead><tr>
+<th>رقم الطلب</th><th>العميل</th><th>الهاتف</th>
+<th>الخدمة</th><th>المبلغ</th><th>الحالة</th>
+</tr></thead>
+<tbody id="ordersBody"></tbody>
+</table>
+</div>
+<p id="ordersMessage" class="small"></p>
+</div>
 
-<p class="note">سيظهر الفيديو الناتج في هذه الصفحة بعد اكتمال التوليد.</p>
+<div id="addPanel" class="card hidden">
+<h3>إضافة طلب جديد</h3>
+<input id="customerName" placeholder="اسم العميل">
+<input id="customerPhone" placeholder="رقم الهاتف">
+<input id="serviceName" placeholder="الخدمة">
+<input id="quantity" type="number" min="1" value="1" placeholder="الكمية">
+<input id="unitPrice" type="number" min="0" step="0.001" placeholder="سعر الوحدة">
+<input id="discount" type="number" min="0" step="0.001" value="0" placeholder="الخصم">
+<label>موعد التسليم</label>
+<input id="dueDate" type="datetime-local">
+<textarea id="notes" placeholder="ملاحظات"></textarea>
+<button onclick="addOrder()">حفظ الطلب</button>
+<p id="addMessage" class="small"></p>
+</div>
+
+<div id="customersPanel" class="card hidden">
+<h3>العملاء</h3>
+<button onclick="loadCustomers()">عرض العملاء</button>
+<div id="customersList"></div>
+</div>
+
+<div id="reportsPanel" class="card hidden">
+<h3>التقارير</h3>
+<p>إجمالي عدد الطلبات: <strong id="reportCount">0</strong></p>
+<p>إجمالي قيمة الطلبات: <strong id="reportTotal">0</strong> ر.ع</p>
+<button onclick="loadOrders()">تحديث التقرير</button>
+</div>
+
 </section>
-
-<section class="panel hidden" id="progressPanel">
-<h2>جاري إنشاء الفيديو</h2>
-<div class="loader"></div>
-<div id="status">يرجى الانتظار...</div>
-</section>
-
-<section class="panel hidden" id="videoPanel">
-<h2>🎉 الفيديو الخاص بك</h2>
-<video id="outputVideo" controls playsinline></video>
-<a id="download" class="secondary" style="display:block;text-align:center;padding:14px;margin-top:15px;border-radius:10px;color:white;text-decoration:none" download="AI-Video.mp4">تحميل الفيديو</a>
-</section>
-
-<section class="panel">
-<h2>إعداد الاتصال بمحرك الفيديو</h2>
-<label>عنوان خادم التوليد (Worker URL)</label>
-<input id="server" type="url" placeholder="https://your-worker.example.workers.dev">
-<p class="note">ضع هنا عنوان الخادم الذي يتصل بمحرك توليد الفيديو. لا تضع مفتاح API في هذه الصفحة.</p>
-</section>
-</main>
+</div>
 
 <script>
-async function generateVideo(){
- const prompt=document.getElementById("prompt").value.trim();
- const server=document.getElementById("server").value.trim();
- const btn=document.getElementById("generate");
- const progress=document.getElementById("progressPanel");
- const status=document.getElementById("status");
- const videoPanel=document.getElementById("videoPanel");
+const SUPABASE_URL = "https://tnwjnsulimaafmpjaniq.supabase.co";
+const SUPABASE_KEY = "sb_publishable_FcTbrCwFtmPHnQV-2I5ijA_JJlBrdI4";
 
- if(!prompt){
-  alert("اكتب وصف الفيديو أولاً");
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
+let currentProfile = null;
+let ordersCache = [];
+
+async function login(){
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+ const msg = document.getElementById("loginMessage");
+ msg.textContent = "جارٍ تسجيل الدخول...";
+
+ const {data,error} = await db.auth.signInWithPassword({email,password});
+ if(error){msg.textContent = "تعذر تسجيل الدخول: " + error.message;return;}
+
+ currentUser = data.user;
+ await loadProfile();
+}
+
+async function loadProfile(){
+ const {data,error} = await db.from("profiles")
+ .select("full_name,role,branch_id,is_active")
+ .eq("id",currentUser.id).single();
+
+ if(error || !data){
+  document.getElementById("loginMessage").textContent =
+  "لم يتم العثور على ملف المستخدم في جدول profiles.";
   return;
  }
- if(!server){
-  alert("يجب إعداد عنوان خادم التوليد أولاً حتى يمكن إنشاء فيديو فعلي.");
+
+ if(!data.is_active){
+  document.getElementById("loginMessage").textContent =
+  "هذا الحساب غير نشط. يرجى مراجعة المالك.";
+  await db.auth.signOut();
   return;
  }
 
- btn.disabled=true;
- btn.textContent="جاري التوليد...";
- progress.classList.remove("hidden");
- videoPanel.classList.add("hidden");
- status.style.display="block";
- status.textContent="يتم إرسال طلبك إلى محرك الذكاء الاصطناعي...";
+ currentProfile = data;
+ document.getElementById("loginSection").classList.add("hidden");
+ document.getElementById("appSection").classList.remove("hidden");
+ document.getElementById("userInfo").textContent =
+ (data.full_name || "مستخدم") + " — " + data.role;
 
- try{
-  const response=await fetch(server.replace(/\/$/,"")+"/generate",{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({
-    prompt:prompt,
-    style:document.getElementById("style").value,
-    aspect_ratio:document.getElementById("ratio").value,
-    duration:Number(document.getElementById("duration").value)
-   })
+ await loadOrders();
+}
+
+function showPanel(id){
+ ["ordersPanel","addPanel","customersPanel","reportsPanel"].forEach(x=>{
+  document.getElementById(x).classList.add("hidden");
+ });
+ document.getElementById(id).classList.remove("hidden");
+}
+
+async function loadOrders(){
+ if(!currentProfile)return;
+
+ let query = db.from("orders").select("*").order("received_at",{ascending:false});
+ if(currentProfile.role !== "owner"){
+  query = query.eq("branch_id",currentProfile.branch_id);
+ }
+
+ const {data,error} = await query;
+ if(error){
+  document.getElementById("ordersMessage").textContent = error.message;
+  return;
+ }
+
+ ordersCache = data || [];
+ renderOrders();
+}
+
+function renderOrders(){
+ const body = document.getElementById("ordersBody");
+ body.innerHTML = "";
+
+ ordersCache.forEach(order=>{
+  const tr = document.createElement("tr");
+
+  const values = [
+   order.order_number,
+   order.customer_name,
+   order.customer_phone,
+   order.service_name,
+   Number(order.total || 0).toFixed(3) + " ر.ع"
+  ];
+
+  values.forEach(value=>{
+   const td = document.createElement("td");
+   td.textContent = value ?? "";
+   tr.appendChild(td);
   });
 
-  if(!response.ok)throw new Error("تعذر بدء التوليد: "+response.status);
+  const statusCell = document.createElement("td");
+  const select = document.createElement("select");
 
-  const data=await response.json();
-  let videoUrl=data.video_url;
+  const statuses = [
+   ["new","جديد"],
+   ["washing","قيد الغسيل"],
+   ["ironing","قيد الكي"],
+   ["ready","جاهز"],
+   ["delivered","تم التسليم"],
+   ["cancelled","ملغي"]
+  ];
 
-  if(!videoUrl && data.job_id){
-   status.textContent="تم استلام الطلب. جاري انتظار الفيديو...";
-   videoUrl=await waitForVideo(server,data.job_id,status);
-  }
+  statuses.forEach(([value,label])=>{
+   const option = document.createElement("option");
+   option.value = value;
+   option.textContent = label;
+   if(order.status === value) option.selected = true;
+   select.appendChild(option);
+  });
 
-  if(!videoUrl)throw new Error("لم يرجع الخادم رابط الفيديو.");
+  select.onchange = ()=>updateStatus(order.id,select.value);
+  statusCell.appendChild(select);
+  tr.appendChild(statusCell);
+  body.appendChild(tr);
+ });
 
-  const video=document.getElementById("outputVideo");
-  video.src=videoUrl;
-  document.getElementById("download").href=videoUrl;
-  videoPanel.classList.remove("hidden");
-  status.textContent="اكتمل إنشاء الفيديو!";
-  videoPanel.scrollIntoView({behavior:"smooth"});
+ document.getElementById("totalOrders").textContent = ordersCache.length;
+ document.getElementById("newOrders").textContent =
+ ordersCache.filter(o=>o.status==="new").length;
+ document.getElementById("readyOrders").textContent =
+ ordersCache.filter(o=>o.status==="ready").length;
 
- }catch(error){
-  status.textContent="تعذر إنشاء الفيديو: "+error.message;
- }finally{
-  btn.disabled=false;
-  btn.textContent="🎬 توليد الفيديو";
+ document.getElementById("reportCount").textContent = ordersCache.length;
+ const total = ordersCache.reduce((sum,o)=>sum+Number(o.total||0),0);
+ document.getElementById("reportTotal").textContent = total.toFixed(3);
+}
+
+async function addOrder(){
+ const msg = document.getElementById("addMessage");
+ if(!currentProfile){msg.textContent="يرجى تسجيل الدخول أولاً";return;}
+
+ const name = document.getElementById("customerName").value.trim();
+ const phone = document.getElementById("customerPhone").value.trim();
+ const service = document.getElementById("serviceName").value.trim();
+ const quantity = Number(document.getElementById("quantity").value);
+ const price = Number(document.getElementById("unitPrice").value);
+ const discount = Number(document.getElementById("discount").value || 0);
+
+ if(!name || !phone || !service || quantity < 1 || price < 0){
+  msg.textContent = "يرجى إدخال بيانات الطلب بشكل صحيح";
+  return;
+ }
+
+ if(currentProfile.role !== "owner" && !currentProfile.branch_id){
+  msg.textContent = "حسابك غير مرتبط بفرع";
+  return;
+ }
+
+ const branchId = currentProfile.role === "owner"
+  ? await getOwnerBranch()
+  : currentProfile.branch_id;
+
+ if(!branchId){msg.textContent="لم يتم العثور على فرع لهذا الطلب";return;}
+
+ const total = Math.max(0,quantity*price-discount);
+
+ const payload = {
+  branch_id:branchId,
+  customer_name:name,
+  customer_phone:phone,
+  service_name:service,
+  quantity,
+  unit_price:price,
+  discount,
+  total,
+  status:"new",
+  notes:document.getElementById("notes").value.trim(),
+  due_at:document.getElementById("dueDate").value || null,
+  created_by:currentUser.id
+ };
+
+ const {error} = await db.from("orders").insert(payload);
+ if(error){msg.textContent="خطأ: "+error.message;return;}
+
+ msg.textContent="تم حفظ الطلب بنجاح";
+ ["customerName","customerPhone","serviceName","unitPrice","notes","dueDate"].forEach(id=>{
+  document.getElementById(id).value="";
+ });
+ document.getElementById("quantity").value=1;
+ document.getElementById("discount").value=0;
+
+ await loadOrders();
+ showPanel("ordersPanel");
+}
+
+async function getOwnerBranch(){
+ const {data,error} = await db.from("branches")
+ .select("id").eq("is_active",true).limit(1).maybeSingle();
+
+ if(error || !data)return null;
+ return data.id;
+}
+
+async function updateStatus(id,status){
+ const {error} = await db.from("orders")
+ .update({status}).eq("id",id);
+
+ if(error){
+  alert("تعذر تحديث الحالة: "+error.message);
+ }else{
+  await loadOrders();
  }
 }
 
-async function waitForVideo(server,jobId,status){
- for(let i=0;i<90;i++){
-  await new Promise(resolve=>setTimeout(resolve,5000));
-  const response=await fetch(server.replace(/\/$/,"")+"/status/"+encodeURIComponent(jobId));
-  if(!response.ok)throw new Error("تعذر معرفة حالة التوليد");
-  const data=await response.json();
-  if(data.video_url)return data.video_url;
-  if(data.status==="failed")throw new Error(data.error||"فشل التوليد");
-  status.textContent="جاري إنشاء الفيديو... ("+(i+1)+")";
+async function loadCustomers(){
+ const list = document.getElementById("customersList");
+ list.textContent = "جارٍ تحميل العملاء...";
+
+ let query = db.from("customers").select("*").order("created_at",{ascending:false});
+ if(currentProfile.role !== "owner"){
+  query = query.eq("branch_id",currentProfile.branch_id);
  }
- throw new Error("انتهت مهلة الانتظار. تحقق من حالة الطلب.");
+
+ const {data,error} = await query;
+ if(error){list.textContent=error.message;return;}
+
+ list.innerHTML="";
+ (data||[]).forEach(customer=>{
+  const div=document.createElement("div");
+  div.className="card";
+  const name=document.createElement("strong");
+  name.textContent=customer.full_name || "";
+  const phone=document.createElement("p");
+  phone.textContent=customer.phone || "";
+  div.append(name,phone);
+  list.appendChild(div);
+ });
 }
+
+async function logout(){
+ await db.auth.signOut();
+ location.reload();
+}
+
+db.auth.getSession().then(async ({data})=>{
+ if(data.session){
+  currentUser=data.session.user;
+  await loadProfile();
+ }
+});
 </script>
 </body>
 </html>
