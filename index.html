@@ -3,333 +3,178 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI Video Studio</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#0b1020;color:#fff;
- font-family:Arial,Tahoma,sans-serif
-}
-header{
- padding:20px;background:#141c31;
- display:flex;justify-content:space-between;align-items:center
-}
-.logo{font-size:23px;font-weight:bold}
+body{margin:0;background:#0b1020;color:#fff;font-family:Arial,Tahoma,sans-serif}
+header{padding:20px;background:#141c31;text-align:center}
+.logo{font-size:25px;font-weight:bold}
 .logo span{color:#28c6b7}
 main{max-width:850px;margin:25px auto;padding:15px}
-.hero{text-align:center;margin-bottom:25px}
-.hero h1{font-size:30px}
-.hero p{color:#aab4cc;line-height:1.8}
-.panel{
- background:#141c31;border:1px solid #293550;
- border-radius:15px;padding:22px;margin:18px 0
-}
+.panel{background:#141c31;border:1px solid #293550;border-radius:16px;padding:22px;margin-bottom:20px}
+h1,h2{text-align:center}
+p{color:#b4bfd5;line-height:1.8}
 label{display:block;margin:14px 0 8px;font-weight:bold}
-textarea,select{
- width:100%;padding:13px;border-radius:9px;
- background:#0b1428;color:white;
- border:1px solid #293550;font:inherit
-}
+textarea,select,input{width:100%;padding:13px;border-radius:9px;background:#0b1428;color:white;border:1px solid #293550;font:inherit}
 textarea{min-height:130px;resize:vertical}
-select{height:46px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-button{
- padding:13px 17px;border:0;border-radius:9px;
- cursor:pointer;font-weight:bold;font-size:15px;margin:5px 3px
-}
-.primary{background:#8067ff;color:white}
-.green{background:#168a70;color:white}
+button{padding:14px 18px;border:0;border-radius:10px;cursor:pointer;font-weight:bold;margin-top:15px}
+.primary{background:#8067ff;color:white;width:100%;font-size:17px}
 .secondary{background:#293550;color:white}
-.result{
- background:#0b1428;border:1px solid #293550;
- border-radius:10px;padding:15px;min-height:90px;
- white-space:pre-wrap;line-height:1.8;overflow-wrap:anywhere
-}
-.note{color:#aab4cc;font-size:13px;line-height:1.8}
-.actions{margin-top:15px}
-footer{text-align:center;color:#aab4cc;padding:25px}
-@media(max-width:550px){
- .grid{grid-template-columns:1fr}
- .hero h1{font-size:25px}
- .panel{padding:16px}
-}
+.result{background:#0b1428;padding:15px;border-radius:10px;white-space:pre-wrap;line-height:1.8}
+#status{display:none;text-align:center;padding:20px;background:#1b2640;border-radius:10px;margin-top:18px}
+.loader{width:35px;height:35px;border:4px solid #45516b;border-top-color:#28c6b7;border-radius:50%;animation:spin 1s linear infinite;margin:12px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+video{width:100%;border-radius:12px;margin-top:15px;background:#000}
+.note{font-size:13px;color:#9eabc3}
+.hidden{display:none}
+@media(max-width:550px){.grid{grid-template-columns:1fr}.panel{padding:16px}}
 </style>
 </head>
 <body>
 
 <header>
- <div class="logo">AI <span>Video Studio</span></div>
- <button class="secondary" onclick="toggleLang()" id="langBtn">English</button>
+<div class="logo">AI <span>Video Studio</span></div>
+<p>اكتب فكرتك وحوّلها إلى فيديو بالذكاء الاصطناعي</p>
 </header>
 
 <main>
-<section class="hero">
- <h1 id="heading">استوديو توليد الفيديو بالذكاء الاصطناعي</h1>
- <p id="subtitle">
- اكتب فكرتك، جهز البرومبت، وانتقل إلى محرك توليد الفيديو المجاني.
- </p>
+<section class="panel">
+<h1>إنشاء فيديو جديد</h1>
+
+<label>وصف الفيديو</label>
+<textarea id="prompt" placeholder="مثال: شلال جميل وسط غابة خضراء، تصوير سينمائي..."></textarea>
+
+<div class="grid">
+<div>
+<label>نمط الفيديو</label>
+<select id="style">
+<option value="cinematic">سينمائي</option>
+<option value="realistic">واقعي</option>
+<option value="animation">رسوم متحركة</option>
+<option value="3d">ثلاثي الأبعاد</option>
+<option value="anime">أنمي</option>
+</select>
+</div>
+<div>
+<label>أبعاد الفيديو</label>
+<select id="ratio">
+<option value="16:9">16:9 أفقي</option>
+<option value="9:16">9:16 عمودي</option>
+<option value="1:1">1:1 مربع</option>
+</select>
+</div>
+</div>
+
+<label>مدة الفيديو</label>
+<select id="duration">
+<option value="5">5 ثوانٍ</option>
+<option value="10">10 ثوانٍ</option>
+<option value="15">15 ثانية</option>
+</select>
+
+<button class="primary" id="generate" onclick="generateVideo()">🎬 توليد الفيديو</button>
+
+<p class="note">سيظهر الفيديو الناتج في هذه الصفحة بعد اكتمال التوليد.</p>
+</section>
+
+<section class="panel hidden" id="progressPanel">
+<h2>جاري إنشاء الفيديو</h2>
+<div class="loader"></div>
+<div id="status">يرجى الانتظار...</div>
+</section>
+
+<section class="panel hidden" id="videoPanel">
+<h2>🎉 الفيديو الخاص بك</h2>
+<video id="outputVideo" controls playsinline></video>
+<a id="download" class="secondary" style="display:block;text-align:center;padding:14px;margin-top:15px;border-radius:10px;color:white;text-decoration:none" download="AI-Video.mp4">تحميل الفيديو</a>
 </section>
 
 <section class="panel">
- <h3 id="createTitle">إنشاء فيديو جديد</h3>
-
- <label id="ideaLabel">اكتب فكرة الفيديو</label>
- <textarea id="idea" placeholder="مثال: شلال جميل وسط غابة خضراء وقت الغروب..."></textarea>
-
- <div class="grid">
-  <div>
-   <label id="styleLabel">أسلوب الفيديو</label>
-   <select id="style">
-    <option value="Cinematic">سينمائي</option>
-    <option value="Realistic">واقعي</option>
-    <option value="3D Animation">ثلاثي الأبعاد</option>
-    <option value="Cartoon">كرتوني</option>
-    <option value="Anime">أنمي</option>
-    <option value="Documentary">وثائقي</option>
-    <option value="Fantasy">خيالي</option>
-   </select>
-  </div>
-
-  <div>
-   <label id="ratioLabel">أبعاد الفيديو</label>
-   <select id="ratio">
-    <option value="16:9">16:9 يوتيوب</option>
-    <option value="9:16">9:16 شورتس</option>
-    <option value="1:1">1:1 مربع</option>
-   </select>
-  </div>
-
-  <div>
-   <label id="cameraLabel">حركة الكاميرا</label>
-   <select id="camera">
-    <option value="Smooth cinematic camera movement">حركة سينمائية ناعمة</option>
-    <option value="Slow zoom in">تقريب بطيء</option>
-    <option value="Aerial drone shot">تصوير جوي</option>
-    <option value="Tracking shot">تتبع الحركة</option>
-    <option value="Static camera">كاميرا ثابتة</option>
-   </select>
-  </div>
-
-  <div>
-   <label id="lightLabel">الإضاءة</label>
-   <select id="light">
-    <option value="Natural lighting">طبيعية</option>
-    <option value="Cinematic lighting">سينمائية</option>
-    <option value="Golden hour lighting">وقت الغروب</option>
-    <option value="Dramatic lighting">درامية</option>
-   </select>
-  </div>
- </div>
-
- <div class="actions">
-  <button class="primary" onclick="buildPrompt()" id="buildBtn">
-   تجهيز البرومبت
-  </button>
-  <button class="secondary" onclick="clearForm()" id="clearBtn">
-   مسح
-  </button>
- </div>
+<h2>إعداد الاتصال بمحرك الفيديو</h2>
+<label>عنوان خادم التوليد (Worker URL)</label>
+<input id="server" type="url" placeholder="https://your-worker.example.workers.dev">
+<p class="note">ضع هنا عنوان الخادم الذي يتصل بمحرك توليد الفيديو. لا تضع مفتاح API في هذه الصفحة.</p>
 </section>
-
-<section class="panel">
- <h3 id="resultTitle">وصف الفيديو</h3>
- <div class="result" id="result">سيظهر وصف الفيديو هنا...</div>
-
- <div class="actions">
-  <button class="green" onclick="copyPrompt()" id="copyBtn">
-   نسخ الوصف
-  </button>
-  <button class="primary" onclick="generateVideo()" id="generateBtn">
-   توليد الفيديو
-  </button>
- </div>
-
- <p class="note" id="notice">
- عند الضغط على توليد الفيديو سيتم فتح محرك التوليد المجاني.
- انسخ الوصف والصقه هناك، ثم ابدأ التوليد.
- </p>
- <p class="note" id="status"></p>
-</section>
-
-<section class="panel">
- <h3 id="savedTitle">المحفوظات</h3>
- <div id="savedList"></div>
-</section>
-
-<section class="panel">
- <h3 id="previewTitle">معاينة الفيديو الناتج</h3>
- <p class="note" id="previewNote">
- بعد تنزيل الفيديو من محرك التوليد، اختره هنا لمشاهدته.
- </p>
- <input type="file" id="videoFile" accept="video/*" onchange="previewVideo(event)">
- <video id="video" controls hidden style="width:100%;margin-top:15px;border-radius:10px"></video>
-</section>
-
 </main>
 
-<footer id="footer">AI Video Studio © 2026</footer>
-
 <script>
-let promptText="";
-let lang="ar";
-let videoURL=null;
-
-const $=id=>document.getElementById(id);
-
-function buildPrompt(){
- const idea=$("idea").value.trim();
- if(!idea){
-  alert(lang==="ar"?"اكتب فكرة الفيديو أولاً":"Enter your video idea first");
-  return;
- }
-
- promptText=
- "Create a "+$("style").value+" video.\n"+
- "Scene: "+idea+"\n"+
- "Aspect ratio: "+$("ratio").value+"\n"+
- "Camera movement: "+$("camera").value+"\n"+
- "Lighting: "+$("light").value+"\n"+
- "High quality, smooth motion, detailed scene, professional composition.";
-
- $("result").textContent=promptText;
- $("status").textContent="";
-}
-
-async function copyPrompt(){
- if(!promptText){
-  alert(lang==="ar"?"جهز الوصف أولاً":"Build the prompt first");
-  return false;
- }
- try{
-  await navigator.clipboard.writeText(promptText);
- }catch(e){
-  const area=document.createElement("textarea");
-  area.value=promptText;
-  document.body.appendChild(area);
-  area.select();
-  document.execCommand("copy");
-  area.remove();
- }
- $("status").textContent=lang==="ar"?"تم نسخ الوصف":"Prompt copied";
- return true;
-}
-
 async function generateVideo(){
- if(!promptText){
-  buildPrompt();
-  if(!promptText)return;
- }
+ const prompt=document.getElementById("prompt").value.trim();
+ const server=document.getElementById("server").value.trim();
+ const btn=document.getElementById("generate");
+ const progress=document.getElementById("progressPanel");
+ const status=document.getElementById("status");
+ const videoPanel=document.getElementById("videoPanel");
 
- // فتح محرك التوليد المجاني
- window.open(
-  "https://wan2.video/free-ai-video-generator",
-  "_blank"
- );
-
- await copyPrompt();
-
- $("status").textContent=lang==="ar"
- ?"تم نسخ الوصف وفتح محرك التوليد. الصقه هناك وابدأ إنشاء الفيديو."
- :"Prompt copied and generator opened. Paste it there to create your video.";
-}
-
-function clearForm(){
- $("idea").value="";
- $("result").textContent=lang==="ar"?"سيظهر وصف الفيديو هنا...":"Your prompt will appear here...";
- $("status").textContent="";
- promptText="";
-}
-
-function savePrompt(){
- if(!promptText){
-  alert(lang==="ar"?"جهز الوصف أولاً":"Build a prompt first");
+ if(!prompt){
+  alert("اكتب وصف الفيديو أولاً");
   return;
  }
- let items=JSON.parse(localStorage.getItem("videoPrompts")||"[]");
- items.unshift(promptText);
- localStorage.setItem("videoPrompts",JSON.stringify(items));
- renderSaved();
- $("status").textContent=lang==="ar"?"تم الحفظ":"Saved";
-}
-
-function renderSaved(){
- let items=JSON.parse(localStorage.getItem("videoPrompts")||"[]");
- $("savedList").innerHTML="";
- if(!items.length){
-  $("savedList").textContent=lang==="ar"?"لا توجد محفوظات":"No saved prompts";
+ if(!server){
+  alert("يجب إعداد عنوان خادم التوليد أولاً حتى يمكن إنشاء فيديو فعلي.");
   return;
  }
- items.forEach((item,index)=>{
-  let div=document.createElement("div");
-  div.className="result";
-  div.style.marginTop="10px";
-  let p=document.createElement("p");
-  p.textContent=item;
-  let use=document.createElement("button");
-  use.className="primary";
-  use.textContent=lang==="ar"?"استخدام":"Use";
-  use.onclick=()=>{
-   promptText=item;
-   $("result").textContent=item;
-  };
-  let del=document.createElement("button");
-  del.className="secondary";
-  del.textContent=lang==="ar"?"حذف":"Delete";
-  del.onclick=()=>{
-   let list=JSON.parse(localStorage.getItem("videoPrompts")||"[]");
-   list.splice(index,1);
-   localStorage.setItem("videoPrompts",JSON.stringify(list));
-   renderSaved();
-  };
-  div.append(p,use,del);
-  $("savedList").appendChild(div);
- });
+
+ btn.disabled=true;
+ btn.textContent="جاري التوليد...";
+ progress.classList.remove("hidden");
+ videoPanel.classList.add("hidden");
+ status.style.display="block";
+ status.textContent="يتم إرسال طلبك إلى محرك الذكاء الاصطناعي...";
+
+ try{
+  const response=await fetch(server.replace(/\/$/,"")+"/generate",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    prompt:prompt,
+    style:document.getElementById("style").value,
+    aspect_ratio:document.getElementById("ratio").value,
+    duration:Number(document.getElementById("duration").value)
+   })
+  });
+
+  if(!response.ok)throw new Error("تعذر بدء التوليد: "+response.status);
+
+  const data=await response.json();
+  let videoUrl=data.video_url;
+
+  if(!videoUrl && data.job_id){
+   status.textContent="تم استلام الطلب. جاري انتظار الفيديو...";
+   videoUrl=await waitForVideo(server,data.job_id,status);
+  }
+
+  if(!videoUrl)throw new Error("لم يرجع الخادم رابط الفيديو.");
+
+  const video=document.getElementById("outputVideo");
+  video.src=videoUrl;
+  document.getElementById("download").href=videoUrl;
+  videoPanel.classList.remove("hidden");
+  status.textContent="اكتمل إنشاء الفيديو!";
+  videoPanel.scrollIntoView({behavior:"smooth"});
+
+ }catch(error){
+  status.textContent="تعذر إنشاء الفيديو: "+error.message;
+ }finally{
+  btn.disabled=false;
+  btn.textContent="🎬 توليد الفيديو";
+ }
 }
 
-function previewVideo(event){
- const file=event.target.files[0];
- if(!file)return;
- if(videoURL)URL.revokeObjectURL(videoURL);
- videoURL=URL.createObjectURL(file);
- $("video").src=videoURL;
- $("video").hidden=false;
+async function waitForVideo(server,jobId,status){
+ for(let i=0;i<90;i++){
+  await new Promise(resolve=>setTimeout(resolve,5000));
+  const response=await fetch(server.replace(/\/$/,"")+"/status/"+encodeURIComponent(jobId));
+  if(!response.ok)throw new Error("تعذر معرفة حالة التوليد");
+  const data=await response.json();
+  if(data.video_url)return data.video_url;
+  if(data.status==="failed")throw new Error(data.error||"فشل التوليد");
+  status.textContent="جاري إنشاء الفيديو... ("+(i+1)+")";
+ }
+ throw new Error("انتهت مهلة الانتظار. تحقق من حالة الطلب.");
 }
-
-function toggleLang(){
- lang=lang==="ar"?"en":"ar";
- document.documentElement.lang=lang;
- document.documentElement.dir=lang==="ar"?"rtl":"ltr";
- const ar=lang==="ar";
-
- const words={
- heading:ar?"استوديو توليد الفيديو بالذكاء الاصطناعي":"AI Video Studio",
- subtitle:ar?"اكتب فكرتك، جهز البرومبت، وانتقل إلى محرك توليد الفيديو المجاني.":"Write your idea, prepare your prompt and open the free video generator.",
- createTitle:ar?"إنشاء فيديو جديد":"Create a New Video",
- ideaLabel:ar?"اكتب فكرة الفيديو":"Describe your video",
- styleLabel:ar?"أسلوب الفيديو":"Video Style",
- ratioLabel:ar?"أبعاد الفيديو":"Aspect Ratio",
- cameraLabel:ar?"حركة الكاميرا":"Camera Movement",
- lightLabel:ar?"الإضاءة":"Lighting",
- buildBtn:ar?"تجهيز البرومبت":"Build Prompt",
- clearBtn:ar?"مسح":"Clear",
- resultTitle:ar?"وصف الفيديو":"Video Prompt",
- copyBtn:ar?"نسخ الوصف":"Copy Prompt",
- generateBtn:ar?"توليد الفيديو":"Generate Video",
- notice:ar?"سيتم فتح محرك التوليد المجاني. انسخ الوصف والصقه هناك لبدء التوليد.":"The free generator will open. Paste your prompt there to start.",
- savedTitle:ar?"المحفوظات":"Saved Prompts",
- previewTitle:ar?"معاينة الفيديو الناتج":"Preview Generated Video",
- previewNote:ar?"بعد تنزيل الفيديو، اختره هنا لمشاهدته.":"After downloading your video, select it here to preview.",
- footer:"AI Video Studio © 2026",
- langBtn:ar?"English":"العربية"
- };
-
- Object.keys(words).forEach(id=>$(id).textContent=words[id]);
- $("idea").placeholder=ar?"اكتب وصف الفيديو هنا...":"Describe your video here...";
- renderSaved();
-}
-
-renderSaved();
 </script>
 </body>
 </html>
