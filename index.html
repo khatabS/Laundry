@@ -14,25 +14,46 @@ header h2{margin:0 0 7px}
 .card{background:white;border-radius:13px;padding:17px;margin-bottom:15px;box-shadow:0 3px 12px #0001}
 input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #dce2e9;border-radius:8px;font-size:15px;background:white;color:#253247}
 button{border:0;border-radius:8px;padding:11px 14px;background:#147d75;color:white;font-weight:bold;cursor:pointer;margin:4px 0}
-button.secondary{background:#29415f}button.danger{background:#b83d48}button.light{background:#e8f1f0;color:#147d75}
+button.secondary{background:#29415f}
+button.danger{background:#b83d48}
+button.light{background:#e8f1f0;color:#147d75}
 button:disabled{opacity:.5;cursor:not-allowed}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}
 .stats{background:#eaf5f3;padding:14px;border-radius:10px;text-align:center}
 .stats strong{display:block;font-size:23px;color:#147d75;margin-top:8px}
-.hidden{display:none!important}.small{font-size:13px;color:#697586}
+.hidden{display:none!important}
+.small{font-size:13px;color:#697586}
 .message{padding:9px;border-radius:7px;margin-top:8px}
-.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:680px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:680px}
 th,td{padding:10px;border-bottom:1px solid #e9edf1;text-align:start;vertical-align:top}
-th{background:#edf2f7}.nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px}
-.nav button{width:100%}.user-item{border:1px solid #e4e8ed;border-radius:9px;padding:12px;margin:9px 0}
-.user-item p{margin:7px 0}.badge{display:inline-block;padding:5px 9px;background:#eaf5f3;color:#147d75;border-radius:20px;font-size:12px}
-.badge.off{background:#fcebec;color:#b83d48}.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;align-items:end}
-.actions{display:flex;gap:6px;flex-wrap:wrap}.muted{color:#697586}
-@media(max-width:600px){.container{padding:8px}.card{padding:13px}}
-@media print{header,.nav,.no-print,button{display:none!important}body{background:#fff}.container{max-width:none;margin:0;padding:0}.card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}.table-wrap{overflow:visible}table{min-width:0;font-size:11px}th,td{padding:6px}}
+th{background:#edf2f7}
+.nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px}
+.nav button{width:100%}
+.user-item{border:1px solid #e4e8ed;border-radius:9px;padding:12px;margin:9px 0}
+.user-item p{margin:7px 0}
+.badge{display:inline-block;padding:5px 9px;background:#eaf5f3;color:#147d75;border-radius:20px;font-size:12px}
+.badge.off{background:#fcebec;color:#b83d48}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;align-items:end}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.muted{color:#697586}
+@media(max-width:600px){
+.container{padding:8px}
+.card{padding:13px}
+}
+@media print{
+header,.nav,.no-print,button{display:none!important}
+body{background:#fff}
+.container{max-width:none;margin:0;padding:0}
+.card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}
+.table-wrap{overflow:visible}
+table{min-width:0;font-size:11px}
+th,td{padding:6px}
+}
 </style>
 </head>
 <body>
+
 <header>
   <div class="actions" style="justify-content:flex-end;max-width:1150px;margin:auto">
     <button class="secondary no-print" id="langButton" onclick="toggleLanguage()">English</button>
@@ -42,6 +63,7 @@ th{background:#edf2f7}.nav{display:grid;grid-template-columns:repeat(auto-fit,mi
 </header>
 
 <div class="container">
+
 <section id="loginSection" class="card">
   <h3 data-i18n="loginTitle">تسجيل الدخول</h3>
   <input id="email" type="email" data-ph="email" placeholder="البريد الإلكتروني" autocomplete="username">
@@ -59,6 +81,7 @@ th{background:#edf2f7}.nav{display:grid;grid-template-columns:repeat(auto-fit,mi
 </section>
 
 <section id="appSection" class="hidden">
+
   <div class="card">
     <div class="grid">
       <div class="stats"><span data-i18n="totalOrders">إجمالي الطلبات</span><strong id="totalOrders">0</strong></div>
@@ -66,6 +89,7 @@ th{background:#edf2f7}.nav{display:grid;grid-template-columns:repeat(auto-fit,mi
       <div class="stats"><span data-i18n="readyOrders">طلبات جاهزة</span><strong id="readyOrders">0</strong></div>
     </div>
   </div>
+
   <div class="card">
     <div class="nav">
       <button onclick="showPanel('ordersPanel')" data-i18n="orders">الطلبات</button>
@@ -81,28 +105,43 @@ th{background:#edf2f7}.nav{display:grid;grid-template-columns:repeat(auto-fit,mi
   <div id="ordersPanel" class="card">
     <h3 data-i18n="laundryOrders">طلبات المغسلة</h3>
     <button class="light no-print" onclick="loadOrders()" data-i18n="refreshOrders">تحديث الطلبات</button>
-    <div class="table-wrap"><table>
-      <thead><tr>
-        <th data-i18n="orderNo">رقم الطلب</th><th data-i18n="customer">العميل</th><th data-i18n="phone">الهاتف</th>
-        <th data-i18n="service">الخدمة</th><th data-i18n="amount">المبلغ</th><th data-i18n="status">الحالة</th>
-      </tr></thead><tbody id="ordersBody"></tbody>
-    </table></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-i18n="orderNo">رقم الطلب</th>
+            <th data-i18n="customer">العميل</th>
+            <th data-i18n="phone">الهاتف</th>
+            <th data-i18n="service">الخدمة</th>
+            <th data-i18n="amount">المبلغ</th>
+            <th data-i18n="status">الحالة</th>
+          </tr>
+        </thead>
+        <tbody id="ordersBody"></tbody>
+      </table>
+    </div>
     <p id="ordersMessage" class="small"></p>
   </div>
 
   <div id="addPanel" class="card hidden">
     <h3 data-i18n="addOrderTitle">إضافة طلب جديد</h3>
-    <div id="ownerBranchArea" class="hidden"><label data-i18n="chooseBranch">اختر الفرع</label><select id="orderBranch"></select></div>
+    <div id="ownerBranchArea" class="hidden">
+      <label data-i18n="chooseBranch">اختر الفرع</label>
+      <select id="orderBranch"></select>
+    </div>
     <input id="customerName" data-ph="customerName" placeholder="اسم العميل">
     <input id="customerPhone" data-ph="phone" placeholder="رقم الهاتف">
     <input id="serviceName" data-ph="service" placeholder="الخدمة">
     <input id="quantity" type="number" min="1" value="1" data-ph="quantity" placeholder="الكمية">
     <input id="unitPrice" type="number" min="0" step="0.001" data-ph="unitPrice" placeholder="سعر الوحدة">
     <input id="discount" type="number" min="0" step="0.001" value="0" data-ph="discount" placeholder="الخصم">
-    <label data-i18n="deliveryDate">موعد التسليم</label><input id="dueDate" type="datetime-local">
+    <label data-i18n="deliveryDate">موعد التسليم</label>
+    <input id="dueDate" type="datetime-local">
     <textarea id="notes" data-ph="notes" placeholder="ملاحظات"></textarea>
-    <button style="width:100%" onclick="addOrder()" data-i18n="saveOrder">حفظ الطلب</button><p id="addMessage" class="small"></p>
+    <button style="width:100%" onclick="addOrder()" data-i18n="saveOrder">حفظ الطلب</button>
+    <p id="addMessage" class="small"></p>
   </div>
+
   <div id="customersPanel" class="card hidden">
     <h3 data-i18n="customers">العملاء</h3>
     <button class="light" onclick="loadCustomers()" data-i18n="showCustomers">عرض العملاء</button>
@@ -112,37 +151,72 @@ th{background:#edf2f7}.nav{display:grid;grid-template-columns:repeat(auto-fit,mi
   <div id="expensesPanel" class="card hidden">
     <h3 data-i18n="expenses">المصروفات</h3>
     <div id="expenseForm">
-      <div id="expenseBranchArea"><label data-i18n="branch">الفرع</label><select id="expenseBranch"></select></div>
+      <div id="expenseBranchArea">
+        <label data-i18n="branch">الفرع</label>
+        <select id="expenseBranch"></select>
+      </div>
       <input id="expenseDescription" data-ph="expenseDescription" placeholder="وصف المصروف">
       <input id="expenseCategory" data-ph="expenseCategory" placeholder="التصنيف (مثال: كهرباء، مواد)">
       <input id="expenseAmount" type="number" min="0.001" step="0.001" data-ph="expenseAmount" placeholder="المبلغ">
-      <label data-i18n="expenseDate">تاريخ المصروف</label><input id="expenseDate" type="date">
+      <label data-i18n="expenseDate">تاريخ المصروف</label>
+      <input id="expenseDate" type="date">
       <textarea id="expenseNotes" data-ph="notes" placeholder="ملاحظات"></textarea>
       <button onclick="saveExpense()" id="saveExpenseButton" data-i18n="saveExpense">حفظ المصروف</button>
       <button class="light hidden" id="cancelExpenseEdit" onclick="cancelExpenseEdit()" data-i18n="cancel">إلغاء</button>
       <p id="expenseMessage" class="small"></p>
     </div>
+
     <h4 data-i18n="expenseList">قائمة المصروفات</h4>
     <button class="light no-print" onclick="loadExpenses()" data-i18n="refresh">تحديث</button>
-    <div class="table-wrap"><table><thead><tr>
-      <th data-i18n="date">التاريخ</th><th data-i18n="branch">الفرع</th><th data-i18n="description">الوصف</th>
-      <th data-i18n="category">التصنيف</th><th data-i18n="amount">المبلغ</th><th data-i18n="actions">الإجراءات</th>
-    </tr></thead><tbody id="expensesBody"></tbody></table></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-i18n="date">التاريخ</th>
+            <th data-i18n="branch">الفرع</th>
+            <th data-i18n="description">الوصف</th>
+            <th data-i18n="category">التصنيف</th>
+            <th data-i18n="amount">المبلغ</th>
+            <th data-i18n="actions">الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody id="expensesBody"></tbody>
+      </table>
+    </div>
   </div>
 
   <div id="reportsPanel" class="card hidden">
     <h3 data-i18n="reports">التقارير</h3>
     <div class="filters no-print">
-      <div><label data-i18n="period">الفترة</label><select id="reportPeriod" onchange="applyReportPeriod()">
-        <option value="today" data-i18n="today">اليوم</option><option value="week" data-i18n="thisWeek">هذا الأسبوع</option>
-        <option value="month" data-i18n="thisMonth">هذا الشهر</option><option value="year" data-i18n="thisYear">هذه السنة</option>
-        <option value="custom" data-i18n="custom">فترة مخصصة</option>
-      </select></div>
-      <div><label data-i18n="fromDate">من تاريخ</label><input type="date" id="reportFrom"></div>
-      <div><label data-i18n="toDate">إلى تاريخ</label><input type="date" id="reportTo"></div>
-      <div id="reportBranchWrap" class="hidden"><label data-i18n="branch">الفرع</label><select id="reportBranch"><option value="all" data-i18n="allBranches">كل الفروع</option></select></div>
-      <div><button class="light" onclick="loadReport()" data-i18n="showReport">عرض التقرير</button></div>
+      <div>
+        <label data-i18n="period">الفترة</label>
+        <select id="reportPeriod" onchange="applyReportPeriod()">
+          <option value="today" data-i18n="today">اليوم</option>
+          <option value="week" data-i18n="thisWeek">هذا الأسبوع</option>
+          <option value="month" data-i18n="thisMonth">هذا الشهر</option>
+          <option value="year" data-i18n="thisYear">هذه السنة</option>
+          <option value="custom" data-i18n="custom">فترة مخصصة</option>
+        </select>
+      </div>
+      <div>
+        <label data-i18n="fromDate">من تاريخ</label>
+        <input type="date" id="reportFrom">
+      </div>
+      <div>
+        <label data-i18n="toDate">إلى تاريخ</label>
+        <input type="date" id="reportTo">
+      </div>
+      <div id="reportBranchWrap" class="hidden">
+        <label data-i18n="branch">الفرع</label>
+        <select id="reportBranch">
+          <option value="all" data-i18n="allBranches">كل الفروع</option>
+        </select>
+      </div>
+      <div>
+        <button class="light" onclick="loadReport()" data-i18n="showReport">عرض التقرير</button>
+      </div>
     </div>
+
     <div class="grid" style="margin-top:12px">
       <div class="stats"><span data-i18n="revenue">الإيرادات</span><strong id="rRevenue">0.000</strong></div>
       <div class="stats"><span data-i18n="expensesTotal">المصروفات</span><strong id="rExpenses">0.000</strong></div>
@@ -151,33 +225,66 @@ th{background:#edf2f7}.nav{display:grid;grid-template-columns:repeat(auto-fit,mi
       <div class="stats"><span data-i18n="completed">مكتملة/مسلمة</span><strong id="rCompleted">0</strong></div>
       <div class="stats"><span data-i18n="pending">غير مكتملة</span><strong id="rPending">0</strong></div>
     </div>
+
     <p class="small" id="reportRange"></p>
     <h4 data-i18n="orderDetails">تفاصيل الطلبات</h4>
-    <div class="table-wrap"><table><thead><tr>
-      <th data-i18n="orderNo">رقم الطلب</th><th data-i18n="date">التاريخ</th><th data-i18n="customer">العميل</th>
-      <th data-i18n="service">الخدمة</th><th data-i18n="status">الحالة</th><th data-i18n="amount">المبلغ</th>
-    </tr></thead><tbody id="reportOrdersBody"></tbody></table></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-i18n="orderNo">رقم الطلب</th>
+            <th data-i18n="date">التاريخ</th>
+            <th data-i18n="customer">العميل</th>
+            <th data-i18n="service">الخدمة</th>
+            <th data-i18n="status">الحالة</th>
+            <th data-i18n="amount">المبلغ</th>
+          </tr>
+        </thead>
+        <tbody id="reportOrdersBody"></tbody>
+      </table>
+    </div>
+
     <h4 data-i18n="expenseDetails">تفاصيل المصروفات</h4>
-    <div class="table-wrap"><table><thead><tr>
-      <th data-i18n="date">التاريخ</th><th data-i18n="description">الوصف</th><th data-i18n="category">التصنيف</th><th data-i18n="amount">المبلغ</th>
-    </tr></thead><tbody id="reportExpensesBody"></tbody></table></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-i18n="date">التاريخ</th>
+            <th data-i18n="description">الوصف</th>
+            <th data-i18n="category">التصنيف</th>
+            <th data-i18n="amount">المبلغ</th>
+          </tr>
+        </thead>
+        <tbody id="reportExpensesBody"></tbody>
+      </table>
+    </div>
+
     <button class="no-print" onclick="window.print()" data-i18n="print">طباعة التقرير</button>
     <p id="reportMessage" class="small"></p>
   </div>
 
   <div id="usersPanel" class="card hidden">
-    <h3 data-i18n="users">إدارة المستخدمين</h3><p class="small" data-i18n="usersHelp">إضافة الموظفين ومديري الفروع وتحديد صلاحياتهم.</p>
+    <h3 data-i18n="users">إدارة المستخدمين</h3>
+    <p class="small" data-i18n="usersHelp">إضافة الموظفين ومديري الفروع وتحديد صلاحياتهم.</p>
     <h4 data-i18n="addUser">إضافة مستخدم جديد</h4>
     <input id="newFullName" data-ph="employeeName" placeholder="اسم الموظف">
     <input id="newEmail" type="email" data-ph="email" placeholder="البريد الإلكتروني">
     <input id="newPassword" type="password" data-ph="passwordMin" placeholder="كلمة المرور (8 أحرف على الأقل)">
     <label data-i18n="permissionType">نوع الصلاحية</label>
-    <select id="newRole"><option value="staff" data-i18n="staff">موظف</option><option value="branch_manager" data-i18n="branchManager">مدير فرع</option></select>
-    <label data-i18n="branch">الفرع</label><select id="newBranch"></select>
-    <button style="width:100%" onclick="createEmployee()" data-i18n="createAccount">إنشاء حساب المستخدم</button><p id="userMessage" class="small"></p>
-    <hr><h4 data-i18n="registeredUsers">المستخدمون المسجلون</h4>
-    <button class="light" onclick="loadUsersList()" data-i18n="refresh">تحديث القائمة</button><div id="usersList"></div>
+    <select id="newRole">
+      <option value="staff" data-i18n="staff">موظف</option>
+      <option value="branch_manager" data-i18n="branchManager">مدير فرع</option>
+    </select>
+    <label data-i18n="branch">الفرع</label>
+    <select id="newBranch"></select>
+    <button style="width:100%" onclick="createEmployee()" data-i18n="createAccount">إنشاء حساب المستخدم</button>
+    <p id="userMessage" class="small"></p>
+    <hr>
+    <h4 data-i18n="registeredUsers">المستخدمون المسجلون</h4>
+    <button class="light" onclick="loadUsersList()" data-i18n="refresh">تحديث القائمة</button>
+    <div id="usersList"></div>
   </div>
+
 </section>
 </div>
 
@@ -189,7 +296,7 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentUser=null,currentProfile=null,ordersCache=[],branchesCache=[],expensesCache=[],editingExpenseId=null;
 let language=localStorage.getItem("laundry_language")||"ar";
 
-  const I18N={
+const I18N={
 ar:{
 appTitle:"نظام إدارة المغسلة",subtitle:"إدارة الطلبات والفروع والموظفين",loginTitle:"تسجيل الدخول",email:"البريد الإلكتروني",password:"كلمة المرور",login:"تسجيل الدخول",forgot:"نسيت كلمة المرور؟",newPasswordTitle:"تعيين كلمة مرور جديدة",newPassword:"كلمة المرور الجديدة (8 أحرف على الأقل)",savePassword:"حفظ كلمة المرور",totalOrders:"إجمالي الطلبات",newOrders:"طلبات جديدة",readyOrders:"طلبات جاهزة",orders:"الطلبات",newOrder:"طلب جديد",customers:"العملاء",expenses:"المصروفات",reports:"التقارير",users:"إدارة المستخدمين",logout:"خروج",laundryOrders:"طلبات المغسلة",refreshOrders:"تحديث الطلبات",orderNo:"رقم الطلب",customer:"العميل",phone:"الهاتف",service:"الخدمة",amount:"المبلغ",status:"الحالة",addOrderTitle:"إضافة طلب جديد",chooseBranch:"اختر الفرع",customerName:"اسم العميل",quantity:"الكمية",unitPrice:"سعر الوحدة",discount:"الخصم",deliveryDate:"موعد التسليم",notes:"ملاحظات",saveOrder:"حفظ الطلب",showCustomers:"عرض العملاء",branch:"الفرع",expenseDescription:"وصف المصروف",expenseCategory:"التصنيف (مثال: كهرباء، مواد)",expenseAmount:"المبلغ",expenseDate:"تاريخ المصروف",saveExpense:"حفظ المصروف",cancel:"إلغاء",expenseList:"قائمة المصروفات",refresh:"تحديث",date:"التاريخ",description:"الوصف",category:"التصنيف",actions:"الإجراءات",period:"الفترة",today:"اليوم",thisWeek:"هذا الأسبوع",thisMonth:"هذا الشهر",thisYear:"هذه السنة",custom:"فترة مخصصة",fromDate:"من تاريخ",toDate:"إلى تاريخ",allBranches:"كل الفروع",showReport:"عرض التقرير",revenue:"الإيرادات",expensesTotal:"المصروفات",netIncome:"صافي الدخل",ordersCount:"عدد الطلبات",completed:"مكتملة/مسلمة",pending:"غير مكتملة",orderDetails:"تفاصيل الطلبات",expenseDetails:"تفاصيل المصروفات",print:"طباعة التقرير",usersHelp:"إضافة الموظفين ومديري الفروع وتحديد صلاحياتهم.",addUser:"إضافة مستخدم جديد",employeeName:"اسم الموظف",passwordMin:"كلمة المرور (8 أحرف على الأقل)",permissionType:"نوع الصلاحية",staff:"موظف",branchManager:"مدير فرع",createAccount:"إنشاء حساب المستخدم",registeredUsers:"المستخدمون المسجلون",allBranchesLabel:"جميع الفروع",owner:"المالك",active:"نشط",inactive:"معطل",enable:"تفعيل الحساب",disable:"تعطيل الحساب",new:"جديد",washing:"قيد الغسيل",ironing:"قيد الكي",ready:"جاهز",delivered:"تم التسليم",cancelled:"ملغي",save:"حفظ",edit:"تعديل",delete:"حذف",noData:"لا توجد بيانات",loading:"جارٍ التحميل...",selectBranch:"اختر الفرع",resetSent:"تم إرسال رابط استعادة كلمة المرور إلى بريدك إذا كان مسجلاً.",resetError:"تعذر إرسال رابط الاستعادة: ",passwordChanged:"تم تحديث كلمة المرور بنجاح.",recoveryError:"تعذر تحديث كلمة المرور: ",enterEmail:"أدخل بريدك الإلكتروني أولاً.",fillFields:"يرجى تعبئة جميع الحقول.",created:"تم إنشاء المستخدم بنجاح",expenseSaved:"تم حفظ المصروف.",expenseUpdated:"تم تحديث المصروف.",expenseDeleted:"تم حذف المصروف.",confirmDelete:"هل تريد حذف هذا المصروف؟",noPermission:"ليس لديك صلاحية الوصول.",reportError:"تعذر تحميل التقرير: ",range:"الفترة",statusError:"تعذر تحديث الحالة: ",orderSaved:"تم حفظ الطلب بنجاح",orderError:"تعذر حفظ الطلب: ",userError:"تعذر إنشاء الحساب: ",userListError:"تعذر تحميل المستخدمين: ",branchError:"تعذر تحميل الفروع",all:"الكل",currency:"ر.ع",incomeNote:"الإيرادات محسوبة من الطلبات غير الملغاة حسب تاريخ استلام الطلب."
 },
@@ -200,15 +307,23 @@ appTitle:"Laundry Management System",subtitle:"Manage orders, branches and staff
 
 function t(k){return (I18N[language]&&I18N[language][k])||I18N.ar[k]||k}
 function setText(el,k){if(el)el.textContent=t(k)}
+
 function applyLanguage(){
- document.documentElement.lang=language;document.documentElement.dir=language==="ar"?"rtl":"ltr";
+ document.documentElement.lang=language;
+ document.documentElement.dir=language==="ar"?"rtl":"ltr";
  document.querySelectorAll("[data-i18n]").forEach(el=>setText(el,el.dataset.i18n));
  document.querySelectorAll("[data-ph]").forEach(el=>el.placeholder=t(el.dataset.ph));
  document.getElementById("langButton").textContent=language==="ar"?"English":"العربية";
  document.title=t("appTitle");
- renderOrders();renderExpenses();
+ renderOrders();
+ renderExpenses();
 }
-function toggleLanguage(){language=language==="ar"?"en":"ar";localStorage.setItem("laundry_language",language);applyLanguage()}
+
+function toggleLanguage(){
+ language=language==="ar"?"en":"ar";
+ localStorage.setItem("laundry_language",language);
+ applyLanguage();
+}
 
 function todayISO(){const d=new Date();return localDate(d)}
 function localDate(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -216,13 +331,16 @@ function money(v){return Number(v||0).toFixed(3)+" "+t("currency")}
 function message(id,txt){document.getElementById(id).textContent=txt}
 
 async function login(){
- const email=document.getElementById("email").value.trim(),password=document.getElementById("password").value;
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
  if(!email||!password){message("loginMessage",t("fillFields"));return}
  message("loginMessage",t("loading"));
  const {data,error}=await db.auth.signInWithPassword({email,password});
  if(error){message("loginMessage",error.message);return}
- currentUser=data.user;await loadProfile();
+ currentUser=data.user;
+ await loadProfile();
 }
+
 async function sendPasswordReset(){
  const email=document.getElementById("email").value.trim();
  if(!email){message("loginMessage",t("enterEmail"));return}
@@ -230,6 +348,7 @@ async function sendPasswordReset(){
  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo});
  message("loginMessage",error?t("resetError")+error.message:t("resetSent"));
 }
+
 async function saveNewPassword(){
  const password=document.getElementById("recoveryPassword").value;
  if(password.length<8){message("recoveryMessage",t("passwordMin"));return}
@@ -237,237 +356,815 @@ async function saveNewPassword(){
  message("recoveryMessage",error?t("recoveryError")+error.message:t("passwordChanged"));
  if(!error){setTimeout(()=>location.reload(),1200)}
 }
+
 async function loadProfile(){
- const {data,error}=await db.from("profiles").select("full_name,role,branch_id,is_active").eq("id",currentUser.id).single();
- if(error||!data){message("loginMessage","لم يتم العثور على ملف المستخدم في profiles: "+(error?.message||""));await db.auth.signOut();return}
- if(!data.is_active){message("loginMessage","هذا الحساب غير نشط. يرجى مراجعة المالك.");await db.auth.signOut();return}
+ const {data,error}=await db.from("profiles")
+  .select("full_name,role,branch_id,is_active")
+  .eq("id",currentUser.id).single();
+
+ if(error||!data){
+  message("loginMessage","لم يتم العثور على ملف المستخدم في profiles: "+(error?.message||""));
+  await db.auth.signOut();
+  return;
+ }
+
+ if(!data.is_active){
+  message("loginMessage","هذا الحساب غير نشط. يرجى مراجعة المالك.");
+  await db.auth.signOut();
+  return;
+ }
+
  currentProfile=data;
- document.getElementById("loginSection").classList.add("hidden");document.getElementById("appSection").classList.remove("hidden");
+ document.getElementById("loginSection").classList.add("hidden");
+ document.getElementById("appSection").classList.remove("hidden");
  document.getElementById("userInfo").textContent=(data.full_name||"User")+" - "+data.role;
+
  if(data.role==="owner"){
   document.getElementById("usersNav").classList.remove("hidden");
   document.getElementById("expensesNav").classList.remove("hidden");
   document.getElementById("reportBranchWrap").classList.remove("hidden");
-  await loadBranchesForUsers();await loadBranchesForOrders();await loadExpenseBranches();await loadReportBranches();
+  await loadBranchesForUsers();
+  await loadBranchesForOrders();
+  await loadExpenseBranches();
+  await loadReportBranches();
  }
+
  if(data.role==="branch_manager"){
   document.getElementById("expensesNav").classList.remove("hidden");
   document.getElementById("expenseBranchArea").classList.add("hidden");
   await loadExpenseBranches();
  }
+
  await loadOrders();
+
  if(data.role==="owner"||data.role==="branch_manager")await loadExpenses();
- applyReportPeriod();await loadReport();
+
+ applyReportPeriod();
+ await loadReport();
 }
+
 function showPanel(id){
- ["ordersPanel","addPanel","customersPanel","expensesPanel","reportsPanel","usersPanel"].forEach(p=>document.getElementById(p).classList.add("hidden"));
+ ["ordersPanel","addPanel","customersPanel","expensesPanel","reportsPanel","usersPanel"]
+  .forEach(p=>document.getElementById(p).classList.add("hidden"));
+
  document.getElementById(id).classList.remove("hidden");
+
  if(id==="expensesPanel")loadExpenses();
  if(id==="reportsPanel")loadReport();
 }
-async function fillBranchSelect(selectId,includeAll=false){
- const select=document.getElementById(selectId);if(!select)return;
- const {data,error}=await db.from("branches").select("id,name").eq("is_active",true).order("name");
- if(error){select.innerHTML='<option value="">'+t("branchError")+'</option>';return}
- branchesCache=data||[];
- if(includeAll)select.innerHTML='<option value="all">'+t("allBranches")+'</option>';else select.innerHTML="";
- (data||[]).forEach(b=>{const o=document.createElement("option");o.value=b.id;o.textContent=b.name;select.appendChild(o)});
- if(!includeAll&&currentProfile?.role==="branch_manager")select.value=currentProfile.branch_id;
-}
-async function loadBranchesForUsers(){await fillBranchSelect("newBranch");}
-async function loadBranchesForOrders(){document.getElementById("ownerBranchArea").classList.remove("hidden");await fillBranchSelect("orderBranch");}
-async function loadExpenseBranches(){if(currentProfile.role==="owner")await fillBranchSelect("expenseBranch");else{const s=document.getElementById("expenseBranch");s.innerHTML="";const o=document.createElement("option");o.value=currentProfile.branch_id;o.textContent=t("branchManager");s.appendChild(o)}}
-async function loadReportBranches(){await fillBranchSelect("reportBranch",true)}
-async function openUsers(){if(currentProfile?.role!=="owner"){alert(t("noPermission"));return}showPanel("usersPanel");await loadBranchesForUsers();await loadUsersList()}
 
+async function fillBranchSelect(selectId,includeAll=false){
+ const select=document.getElementById(selectId);
+ if(!select)return;
+
+ const {data,error}=await db.from("branches")
+  .select("id,name").eq("is_active",true).order("name");
+
+ if(error){
+  select.innerHTML='<option value="">'+t("branchError")+'</option>';
+  return;
+ }
+
+ branchesCache=data||[];
+
+ if(includeAll){
+  select.innerHTML='<option value="all">'+t("allBranches")+'</option>';
+ }else{
+  select.innerHTML="";
+ }
+
+ (data||[]).forEach(b=>{
+  const o=document.createElement("option");
+  o.value=b.id;
+  o.textContent=b.name;
+  select.appendChild(o);
+ });
+
+ if(!includeAll&&currentProfile?.role==="branch_manager"){
+  select.value=currentProfile.branch_id;
+ }
+}
+
+async function loadBranchesForUsers(){await fillBranchSelect("newBranch")}
+async function loadBranchesForOrders(){
+ document.getElementById("ownerBranchArea").classList.remove("hidden");
+ await fillBranchSelect("orderBranch");
+}
+
+async function loadExpenseBranches(){
+ if(currentProfile.role==="owner"){
+  await fillBranchSelect("expenseBranch");
+ }else{
+  const s=document.getElementById("expenseBranch");
+  s.innerHTML="";
+  const o=document.createElement("option");
+  o.value=currentProfile.branch_id;
+  o.textContent=t("branchManager");
+  s.appendChild(o);
+ }
+}
+
+async function loadReportBranches(){await fillBranchSelect("reportBranch",true)}
+
+async function openUsers(){
+ if(currentProfile?.role!=="owner"){
+  alert(t("noPermission"));
+  return;
+ }
+ showPanel("usersPanel");
+ await loadBranchesForUsers();
+ await loadUsersList();
+}
+
+/* تم تعديل هذه الدالة لتمرير رمز جلسة المالك */
 async function createEmployee(){
  const messageEl=document.getElementById("userMessage");
- if(currentProfile?.role!=="owner"){messageEl.textContent=t("noPermission");return}
- const full_name=document.getElementById("newFullName").value.trim(),email=document.getElementById("newEmail").value.trim(),password=document.getElementById("newPassword").value,role=document.getElementById("newRole").value,branch_id=document.getElementById("newBranch").value;
- if(!full_name||!email||!password||!branch_id){messageEl.textContent=t("fillFields");return}
- if(password.length<8){messageEl.textContent=t("passwordMin");return}
- const button=document.querySelector("#usersPanel button[onclick='createEmployee()']");button.disabled=true;messageEl.textContent=t("loading");
+ const button=document.querySelector("#usersPanel button[onclick='createEmployee()']");
+
+ if(currentProfile?.role!=="owner"){
+  messageEl.textContent=t("noPermission");
+  return;
+ }
+
+ const full_name=document.getElementById("newFullName").value.trim();
+ const email=document.getElementById("newEmail").value.trim();
+ const password=document.getElementById("newPassword").value;
+ const role=document.getElementById("newRole").value;
+ const branch_id=document.getElementById("newBranch").value;
+
+ if(!full_name||!email||!password||!branch_id){
+  messageEl.textContent=t("fillFields");
+  return;
+ }
+
+ if(password.length<8){
+  messageEl.textContent=t("passwordMin");
+  return;
+ }
+
+ button.disabled=true;
+ messageEl.textContent=t("loading");
+
  try{
-  const {data,error}=await db.functions.invoke("create-user-v2",{body:{full_name,email,password,role,branch_id}});
-  if(error){let extra="";try{extra=await error.context?.text?.()}catch(e){}messageEl.textContent=t("userError")+(extra||error.message);return}
-  if(data?.error){messageEl.textContent=data.error;return}
-  messageEl.textContent=t("created");["newFullName","newEmail","newPassword"].forEach(id=>document.getElementById(id).value="");await loadUsersList();
- }catch(e){messageEl.textContent=t("userError")+e.message}finally{button.disabled=false}
+  const {data:sessionData,error:sessionError}=await db.auth.getSession();
+
+  if(sessionError)throw sessionError;
+
+  const session=sessionData?.session;
+
+  if(!session?.access_token){
+   throw new Error("انتهت جلسة تسجيل الدخول. سجل الدخول مرة أخرى.");
+  }
+
+  const {data,error}=await db.functions.invoke("create-user-v2",{
+   body:{
+    full_name,
+    email,
+    password,
+    role,
+    branch_id
+   },
+   headers:{
+    Authorization:"Bearer "+session.access_token
+   }
+  });
+
+  if(error){
+   let details="";
+   try{
+    if(error.context){
+     details=await error.context.clone().text();
+    }
+   }catch(e){}
+
+   throw new Error(details||error.message);
+  }
+
+  if(data?.error){
+   throw new Error(data.error);
+  }
+
+  messageEl.textContent=t("created");
+
+  ["newFullName","newEmail","newPassword"].forEach(id=>{
+   document.getElementById(id).value="";
+  });
+
+  await loadUsersList();
+
+ }catch(e){
+  messageEl.textContent=t("userError")+(e.message||"حدث خطأ غير معروف");
+ }finally{
+  button.disabled=false;
+ }
 }
+
 async function loadUsersList(){
- const list=document.getElementById("usersList");if(currentProfile?.role!=="owner"){list.textContent=t("noPermission");return}
+ const list=document.getElementById("usersList");
+
+ if(currentProfile?.role!=="owner"){
+  list.textContent=t("noPermission");
+  return;
+ }
+
  list.textContent=t("loading");
- const {data,error}=await db.from("profiles").select("id,full_name,role,is_active,branch_id,created_at").order("created_at",{ascending:false});
- if(error){list.textContent=t("userListError")+error.message;return}
- const {data:branches}=await db.from("branches").select("id,name");const names={};(branches||[]).forEach(b=>names[b.id]=b.name);
+
+ const {data,error}=await db.from("profiles")
+  .select("id,full_name,role,is_active,branch_id,created_at")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  list.textContent=t("userListError")+error.message;
+  return;
+ }
+
+ const {data:branches}=await db.from("branches").select("id,name");
+ const names={};
+ (branches||[]).forEach(b=>names[b.id]=b.name);
+
  list.innerHTML="";
- if(!data?.length){list.textContent=t("noData");return}
+
+ if(!data?.length){
+  list.textContent=t("noData");
+  return;
+ }
+
  data.forEach(u=>{
-  const item=document.createElement("div");item.className="user-item";const name=document.createElement("strong");name.textContent=u.full_name||"";
-  const role=document.createElement("p");role.textContent=u.role==="owner"?t("owner"):u.role==="branch_manager"?t("branchManager"):t("staff");
-  const branch=document.createElement("p");branch.textContent=t("branch")+": "+(u.role==="owner"?t("allBranchesLabel"):(names[u.branch_id]||"—"));
-  const status=document.createElement("span");status.className=u.is_active?"badge":"badge off";status.textContent=u.is_active?t("active"):t("inactive");
+  const item=document.createElement("div");
+  item.className="user-item";
+
+  const name=document.createElement("strong");
+  name.textContent=u.full_name||"";
+
+  const role=document.createElement("p");
+  role.textContent=u.role==="owner"?t("owner"):u.role==="branch_manager"?t("branchManager"):t("staff");
+
+  const branch=document.createElement("p");
+  branch.textContent=t("branch")+": "+(u.role==="owner"?t("allBranchesLabel"):(names[u.branch_id]||"—"));
+
+  const status=document.createElement("span");
+  status.className=u.is_active?"badge":"badge off";
+  status.textContent=u.is_active?t("active"):t("inactive");
+
   item.append(name,role,branch,status);
-  if(u.role!=="owner"){const btn=document.createElement("button");btn.className=u.is_active?"danger":"light";btn.textContent=u.is_active?t("disable"):t("enable");btn.onclick=()=>toggleUser(u.id,!u.is_active);item.appendChild(btn)}
+
+  if(u.role!=="owner"){
+   const btn=document.createElement("button");
+   btn.className=u.is_active?"danger":"light";
+   btn.textContent=u.is_active?t("disable"):t("enable");
+   btn.onclick=()=>toggleUser(u.id,!u.is_active);
+   item.appendChild(btn);
+  }
+
   list.appendChild(item);
  });
 }
+
 async function toggleUser(id,active){
  if(currentProfile?.role!=="owner")return;
  if(!confirm(active?t("enable")+"?":t("disable")+"?"))return;
- const {error}=await db.from("profiles").update({is_active:active}).eq("id",id).neq("role","owner");
- if(error){alert(error.message);return}await loadUsersList();
+
+ const {error}=await db.from("profiles")
+  .update({is_active:active}).eq("id",id).neq("role","owner");
+
+ if(error){
+  alert(error.message);
+  return;
+ }
+
+ await loadUsersList();
 }
+
 async function loadOrders(){
  if(!currentProfile)return;
+
  let q=db.from("orders").select("*").order("received_at",{ascending:false});
- if(currentProfile.role!=="owner")q=q.eq("branch_id",currentProfile.branch_id);
+
+ if(currentProfile.role!=="owner"){
+  q=q.eq("branch_id",currentProfile.branch_id);
+ }
+
  const {data,error}=await q;
- if(error){message("ordersMessage",error.message);return}
- ordersCache=data||[];renderOrders();
+
+ if(error){
+  message("ordersMessage",error.message);
+  return;
+ }
+
+ ordersCache=data||[];
+ renderOrders();
 }
+
 function statusLabel(s){return t(s||"new")}
+
 function renderOrders(){
- const body=document.getElementById("ordersBody");if(!body)return;body.innerHTML="";
+ const body=document.getElementById("ordersBody");
+ if(!body)return;
+
+ body.innerHTML="";
+
  ordersCache.forEach(o=>{
   const tr=document.createElement("tr");
-  [o.order_number,o.customer_name,o.customer_phone,o.service_name,money(o.total)].forEach(v=>{const td=document.createElement("td");td.textContent=v??"";tr.appendChild(td)});
-  const td=document.createElement("td"),sel=document.createElement("select");
-  ["new","washing","ironing","ready","delivered","cancelled"].forEach(s=>{const op=document.createElement("option");op.value=s;op.textContent=statusLabel(s);op.selected=o.status===s;sel.appendChild(op)});
-  sel.onchange=()=>updateStatus(o.id,sel.value);td.appendChild(sel);tr.appendChild(td);body.appendChild(tr);
+
+  [o.order_number,o.customer_name,o.customer_phone,o.service_name,money(o.total)]
+   .forEach(v=>{
+    const td=document.createElement("td");
+    td.textContent=v??"";
+    tr.appendChild(td);
+   });
+
+  const td=document.createElement("td");
+  const sel=document.createElement("select");
+
+  ["new","washing","ironing","ready","delivered","cancelled"].forEach(s=>{
+   const op=document.createElement("option");
+   op.value=s;
+   op.textContent=statusLabel(s);
+   op.selected=o.status===s;
+   sel.appendChild(op);
+  });
+
+  sel.onchange=()=>updateStatus(o.id,sel.value);
+  td.appendChild(sel);
+  tr.appendChild(td);
+  body.appendChild(tr);
  });
+
  document.getElementById("totalOrders").textContent=ordersCache.length;
  document.getElementById("newOrders").textContent=ordersCache.filter(o=>o.status==="new").length;
  document.getElementById("readyOrders").textContent=ordersCache.filter(o=>o.status==="ready").length;
 }
+
 async function addOrder(){
- const msg=document.getElementById("addMessage");if(!currentProfile){msg.textContent=t("noPermission");return}
- const name=document.getElementById("customerName").value.trim(),phone=document.getElementById("customerPhone").value.trim(),service=document.getElementById("serviceName").value.trim(),quantity=Number(document.getElementById("quantity").value),price=Number(document.getElementById("unitPrice").value),discount=Number(document.getElementById("discount").value||0);
- if(!name||!phone||!service||quantity<1||price<0||discount<0){msg.textContent=t("fillFields");return}
- const branchId=currentProfile.role==="owner"?document.getElementById("orderBranch").value:currentProfile.branch_id;
- if(!branchId){msg.textContent=t("selectBranch");return}
- const payload={branch_id:branchId,customer_name:name,customer_phone:phone,service_name:service,quantity,unit_price:price,discount,total:Math.max(0,quantity*price-discount),status:"new",notes:document.getElementById("notes").value.trim(),due_at:document.getElementById("dueDate").value||null,created_by:currentUser.id};
- const {error}=await db.from("orders").insert(payload);if(error){msg.textContent=t("orderError")+error.message;return}
- msg.textContent=t("orderSaved");["customerName","customerPhone","serviceName","unitPrice","notes","dueDate"].forEach(id=>document.getElementById(id).value="");document.getElementById("quantity").value=1;document.getElementById("discount").value=0;await loadOrders();showPanel("ordersPanel");
+ const msg=document.getElementById("addMessage");
+
+ if(!currentProfile){
+  msg.textContent=t("noPermission");
+  return;
+ }
+
+ const name=document.getElementById("customerName").value.trim();
+ const phone=document.getElementById("customerPhone").value.trim();
+ const service=document.getElementById("serviceName").value.trim();
+ const quantity=Number(document.getElementById("quantity").value);
+ const price=Number(document.getElementById("unitPrice").value);
+ const discount=Number(document.getElementById("discount").value||0);
+
+ if(!name||!phone||!service||quantity<1||price<0||discount<0){
+  msg.textContent=t("fillFields");
+  return;
+ }
+
+ const branchId=currentProfile.role==="owner"
+  ?document.getElementById("orderBranch").value
+  :currentProfile.branch_id;
+
+ if(!branchId){
+  msg.textContent=t("selectBranch");
+  return;
+ }
+
+ const payload={
+  branch_id:branchId,
+  customer_name:name,
+  customer_phone:phone,
+  service_name:service,
+  quantity,
+  unit_price:price,
+  discount,
+  total:Math.max(0,quantity*price-discount),
+  status:"new",
+  notes:document.getElementById("notes").value.trim(),
+  due_at:document.getElementById("dueDate").value||null,
+  created_by:currentUser.id
+ };
+
+ const {error}=await db.from("orders").insert(payload);
+
+ if(error){
+  msg.textContent=t("orderError")+error.message;
+  return;
+ }
+
+ msg.textContent=t("orderSaved");
+
+ ["customerName","customerPhone","serviceName","unitPrice","notes","dueDate"]
+  .forEach(id=>document.getElementById(id).value="");
+
+ document.getElementById("quantity").value=1;
+ document.getElementById("discount").value=0;
+
+ await loadOrders();
+ showPanel("ordersPanel");
 }
-async function updateStatus(id,status){const {error}=await db.from("orders").update({status}).eq("id",id);if(error){alert(t("statusError")+error.message)}else await loadOrders()}
+
+async function updateStatus(id,status){
+ const {error}=await db.from("orders").update({status}).eq("id",id);
+
+ if(error){
+  alert(t("statusError")+error.message);
+ }else{
+  await loadOrders();
+ }
+}
 
 async function loadCustomers(){
- const list=document.getElementById("customersList");list.textContent=t("loading");
- let q=db.from("customers").select("*").order("created_at",{ascending:false});if(currentProfile.role!=="owner")q=q.eq("branch_id",currentProfile.branch_id);
- const {data,error}=await q;if(error){list.textContent=error.message;return}list.innerHTML="";
- (data||[]).forEach(c=>{const d=document.createElement("div");d.className="user-item";const n=document.createElement("strong");n.textContent=c.full_name||"";const p=document.createElement("p");p.textContent=c.phone||"";d.append(n,p);list.appendChild(d)});
+ const list=document.getElementById("customersList");
+ list.textContent=t("loading");
+
+ let q=db.from("customers").select("*").order("created_at",{ascending:false});
+
+ if(currentProfile.role!=="owner"){
+  q=q.eq("branch_id",currentProfile.branch_id);
+ }
+
+ const {data,error}=await q;
+
+ if(error){
+  list.textContent=error.message;
+  return;
+ }
+
+ list.innerHTML="";
+
+ (data||[]).forEach(c=>{
+  const d=document.createElement("div");
+  d.className="user-item";
+
+  const n=document.createElement("strong");
+  n.textContent=c.full_name||"";
+
+  const p=document.createElement("p");
+  p.textContent=c.phone||"";
+
+  d.append(n,p);
+  list.appendChild(d);
+ });
+
  if(!data?.length)list.textContent=t("noData");
 }
 
-function expenseBranchId(){return currentProfile.role==="owner"?document.getElementById("expenseBranch").value:currentProfile.branch_id}
+function expenseBranchId(){
+ return currentProfile.role==="owner"
+  ?document.getElementById("expenseBranch").value
+  :currentProfile.branch_id;
+}
+
 async function saveExpense(){
- if(!["owner","branch_manager"].includes(currentProfile?.role)){message("expenseMessage",t("noPermission"));return}
- const description=document.getElementById("expenseDescription").value.trim(),category=document.getElementById("expenseCategory").value.trim()||"عام",amount=Number(document.getElementById("expenseAmount").value),expense_date=document.getElementById("expenseDate").value||todayISO(),branch_id=expenseBranchId(),notes=document.getElementById("expenseNotes").value.trim();
- if(!description||!amount||amount<=0||!branch_id){message("expenseMessage",t("fillFields"));return}
+ if(!["owner","branch_manager"].includes(currentProfile?.role)){
+  message("expenseMessage",t("noPermission"));
+  return;
+ }
+
+ const description=document.getElementById("expenseDescription").value.trim();
+ const category=document.getElementById("expenseCategory").value.trim()||"عام";
+ const amount=Number(document.getElementById("expenseAmount").value);
+ const expense_date=document.getElementById("expenseDate").value||todayISO();
+ const branch_id=expenseBranchId();
+ const notes=document.getElementById("expenseNotes").value.trim();
+
+ if(!description||!amount||amount<=0||!branch_id){
+  message("expenseMessage",t("fillFields"));
+  return;
+ }
+
  const payload={branch_id,description,category,amount,expense_date,notes,created_by:currentUser.id};
+
  let result;
- if(editingExpenseId)result=await db.from("expenses").update(payload).eq("id",editingExpenseId);
- else result=await db.from("expenses").insert(payload);
- if(result.error){message("expenseMessage",result.error.message);return}
- message("expenseMessage",editingExpenseId?t("expenseUpdated"):t("expenseSaved"));cancelExpenseEdit();await loadExpenses();await loadReport();
+
+ if(editingExpenseId){
+  result=await db.from("expenses").update(payload).eq("id",editingExpenseId);
+ }else{
+  result=await db.from("expenses").insert(payload);
+ }
+
+ if(result.error){
+  message("expenseMessage",result.error.message);
+  return;
+ }
+
+ message("expenseMessage",editingExpenseId?t("expenseUpdated"):t("expenseSaved"));
+ cancelExpenseEdit();
+ await loadExpenses();
+ await loadReport();
 }
+
 function cancelExpenseEdit(){
- editingExpenseId=null;["expenseDescription","expenseCategory","expenseAmount","expenseNotes"].forEach(id=>document.getElementById(id).value="");
- document.getElementById("expenseDate").value=todayISO();document.getElementById("saveExpenseButton").textContent=t("saveExpense");document.getElementById("cancelExpenseEdit").classList.add("hidden");
+ editingExpenseId=null;
+
+ ["expenseDescription","expenseCategory","expenseAmount","expenseNotes"]
+  .forEach(id=>document.getElementById(id).value="");
+
+ document.getElementById("expenseDate").value=todayISO();
+ document.getElementById("saveExpenseButton").textContent=t("saveExpense");
+ document.getElementById("cancelExpenseEdit").classList.add("hidden");
 }
+
 async function loadExpenses(){
  if(!["owner","branch_manager"].includes(currentProfile?.role))return;
- let q=db.from("expenses").select("id,branch_id,description,category,amount,expense_date,notes,created_at").order("expense_date",{ascending:false});
- if(currentProfile.role!=="owner")q=q.eq("branch_id",currentProfile.branch_id);
- const {data,error}=await q;if(error){message("expenseMessage",error.message);return}expensesCache=data||[];renderExpenses();
+
+ let q=db.from("expenses")
+  .select("id,branch_id,description,category,amount,expense_date,notes,created_at")
+  .order("expense_date",{ascending:false});
+
+ if(currentProfile.role!=="owner"){
+  q=q.eq("branch_id",currentProfile.branch_id);
+ }
+
+ const {data,error}=await q;
+
+ if(error){
+  message("expenseMessage",error.message);
+  return;
+ }
+
+ expensesCache=data||[];
+ renderExpenses();
 }
+
 function renderExpenses(){
- const body=document.getElementById("expensesBody");if(!body)return;body.innerHTML="";
- const branchMap={};branchesCache.forEach(b=>branchMap[b.id]=b.name);
+ const body=document.getElementById("expensesBody");
+ if(!body)return;
+
+ body.innerHTML="";
+
+ const branchMap={};
+ branchesCache.forEach(b=>branchMap[b.id]=b.name);
+
  expensesCache.forEach(e=>{
   const tr=document.createElement("tr");
-  [e.expense_date,e.branch_name||branchMap[e.branch_id]||"",e.description,e.category,money(e.amount)].forEach(v=>{const td=document.createElement("td");td.textContent=v??"";tr.appendChild(td)});
-  const td=document.createElement("td"),wrap=document.createElement("div");wrap.className="actions";
-  const edit=document.createElement("button");edit.className="light";edit.textContent=t("edit");edit.onclick=()=>editExpense(e.id);
-  const del=document.createElement("button");del.className="danger";del.textContent=t("delete");del.onclick=()=>deleteExpense(e.id);wrap.append(edit,del);td.appendChild(wrap);tr.appendChild(td);body.appendChild(tr);
+
+  [e.expense_date,e.branch_name||branchMap[e.branch_id]||"",e.description,e.category,money(e.amount)]
+   .forEach(v=>{
+    const td=document.createElement("td");
+    td.textContent=v??"";
+    tr.appendChild(td);
+   });
+
+  const td=document.createElement("td");
+  const wrap=document.createElement("div");
+  wrap.className="actions";
+
+  const edit=document.createElement("button");
+  edit.className="light";
+  edit.textContent=t("edit");
+  edit.onclick=()=>editExpense(e.id);
+
+  const del=document.createElement("button");
+  del.className="danger";
+  del.textContent=t("delete");
+  del.onclick=()=>deleteExpense(e.id);
+
+  wrap.append(edit,del);
+  td.appendChild(wrap);
+  tr.appendChild(td);
+  body.appendChild(tr);
  });
- if(!expensesCache.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent=t("noData");tr.appendChild(td);body.appendChild(tr)}
+
+ if(!expensesCache.length){
+  const tr=document.createElement("tr");
+  const td=document.createElement("td");
+  td.colSpan=6;
+  td.textContent=t("noData");
+  tr.appendChild(td);
+  body.appendChild(tr);
+ }
 }
+
 function editExpense(id){
- const e=expensesCache.find(x=>String(x.id)===String(id));if(!e)return;editingExpenseId=id;
- document.getElementById("expenseBranch").value=e.branch_id;document.getElementById("expenseDescription").value=e.description;document.getElementById("expenseCategory").value=e.category||"";document.getElementById("expenseAmount").value=e.amount;document.getElementById("expenseDate").value=e.expense_date;document.getElementById("expenseNotes").value=e.notes||"";
- document.getElementById("saveExpenseButton").textContent=t("save");document.getElementById("cancelExpenseEdit").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});
+ const e=expensesCache.find(x=>String(x.id)===String(id));
+ if(!e)return;
+
+ editingExpenseId=id;
+
+ document.getElementById("expenseBranch").value=e.branch_id;
+ document.getElementById("expenseDescription").value=e.description;
+ document.getElementById("expenseCategory").value=e.category||"";
+ document.getElementById("expenseAmount").value=e.amount;
+ document.getElementById("expenseDate").value=e.expense_date;
+ document.getElementById("expenseNotes").value=e.notes||"";
+
+ document.getElementById("saveExpenseButton").textContent=t("save");
+ document.getElementById("cancelExpenseEdit").classList.remove("hidden");
+
+ window.scrollTo({top:0,behavior:"smooth"});
 }
+
 async function deleteExpense(id){
- if(!confirm(t("confirmDelete")))return;const {error}=await db.from("expenses").delete().eq("id",id);if(error){alert(error.message);return}message("expenseMessage",t("expenseDeleted"));await loadExpenses();await loadReport();
+ if(!confirm(t("confirmDelete")))return;
+
+ const {error}=await db.from("expenses").delete().eq("id",id);
+
+ if(error){
+  alert(error.message);
+  return;
+ }
+
+ message("expenseMessage",t("expenseDeleted"));
+ await loadExpenses();
+ await loadReport();
 }
 
 function applyReportPeriod(){
- const period=document.getElementById("reportPeriod").value;const now=new Date();let from=new Date(now),to=new Date(now);
- if(period==="week"){const day=(now.getDay()+6)%7;from.setDate(now.getDate()-day)}
- if(period==="month")from=new Date(now.getFullYear(),now.getMonth(),1);
- if(period==="year")from=new Date(now.getFullYear(),0,1);
- document.getElementById("reportFrom").value=localDate(from);document.getElementById("reportTo").value=localDate(to);
+ const period=document.getElementById("reportPeriod").value;
+ const now=new Date();
+ let from=new Date(now),to=new Date(now);
+
+ if(period==="week"){
+  const day=(now.getDay()+6)%7;
+  from.setDate(now.getDate()-day);
+ }
+
+ if(period==="month"){
+  from=new Date(now.getFullYear(),now.getMonth(),1);
+ }
+
+ if(period==="year"){
+  from=new Date(now.getFullYear(),0,1);
+ }
+
+ document.getElementById("reportFrom").value=localDate(from);
+ document.getElementById("reportTo").value=localDate(to);
 }
+
 function reportBranchFilter(q,column="branch_id"){
- if(currentProfile.role==="owner"){const b=document.getElementById("reportBranch").value;if(b&&b!=="all")q=q.eq(column,b)}
- else q=q.eq(column,currentProfile.branch_id);
+ if(currentProfile.role==="owner"){
+  const b=document.getElementById("reportBranch").value;
+  if(b&&b!=="all")q=q.eq(column,b);
+ }else{
+  q=q.eq(column,currentProfile.branch_id);
+ }
  return q;
 }
+
 async function loadReport(){
  if(!currentProfile)return;
- let from=document.getElementById("reportFrom").value,to=document.getElementById("reportTo").value;
- if(!from||!to){applyReportPeriod();from=document.getElementById("reportFrom").value;to=document.getElementById("reportTo").value}
- if(from>to){message("reportMessage",t("fillFields"));return}
- const start=from+"T00:00:00",end=new Date(to+"T23:59:59.999").toISOString();
- let oq=db.from("orders").select("*").gte("received_at",start).lte("received_at",end).order("received_at",{ascending:false});
- oq=reportBranchFilter(oq);
- const {data:orders,error:oe}=await oq;
- if(oe){message("reportMessage",t("reportError")+oe.message);return}
- let exps=[],ee=null;
- if(["owner","branch_manager"].includes(currentProfile.role)){
-  let eq=db.from("expenses").select("id,branch_id,description,category,amount,expense_date,notes").gte("expense_date",from).lte("expense_date",to).order("expense_date",{ascending:false});
-  eq=reportBranchFilter(eq);const res=await eq;exps=res.data||[];ee=res.error;
+
+ let from=document.getElementById("reportFrom").value;
+ let to=document.getElementById("reportTo").value;
+
+ if(!from||!to){
+  applyReportPeriod();
+  from=document.getElementById("reportFrom").value;
+  to=document.getElementById("reportTo").value;
  }
- if(ee){message("reportMessage",t("reportError")+ee.message);return}
- const valid=(orders||[]).filter(o=>o.status!=="cancelled"),revenue=valid.reduce((s,o)=>s+Number(o.total||0),0),expenseTotal=exps.reduce((s,e)=>s+Number(e.amount||0),0);
- document.getElementById("rRevenue").textContent=money(revenue);document.getElementById("rExpenses").textContent=["owner","branch_manager"].includes(currentProfile.role)?money(expenseTotal):"—";document.getElementById("rNet").textContent=["owner","branch_manager"].includes(currentProfile.role)?money(revenue-expenseTotal):"—";
+
+ if(from>to){
+  message("reportMessage",t("fillFields"));
+  return;
+ }
+
+ const start=from+"T00:00:00";
+ const end=new Date(to+"T23:59:59.999").toISOString();
+
+ let oq=db.from("orders")
+  .select("*")
+  .gte("received_at",start)
+  .lte("received_at",end)
+  .order("received_at",{ascending:false});
+
+ oq=reportBranchFilter(oq);
+
+ const {data:orders,error:oe}=await oq;
+
+ if(oe){
+  message("reportMessage",t("reportError")+oe.message);
+  return;
+ }
+
+ let exps=[],ee=null;
+
+ if(["owner","branch_manager"].includes(currentProfile.role)){
+  let eq=db.from("expenses")
+   .select("id,branch_id,description,category,amount,expense_date,notes")
+   .gte("expense_date",from)
+   .lte("expense_date",to)
+   .order("expense_date",{ascending:false});
+
+  eq=reportBranchFilter(eq);
+
+  const res=await eq;
+  exps=res.data||[];
+  ee=res.error;
+ }
+
+ if(ee){
+  message("reportMessage",t("reportError")+ee.message);
+  return;
+ }
+
+ const valid=(orders||[]).filter(o=>o.status!=="cancelled");
+ const revenue=valid.reduce((s,o)=>s+Number(o.total||0),0);
+ const expenseTotal=exps.reduce((s,e)=>s+Number(e.amount||0),0);
+
+ document.getElementById("rRevenue").textContent=money(revenue);
+
+ document.getElementById("rExpenses").textContent=
+  ["owner","branch_manager"].includes(currentProfile.role)?money(expenseTotal):"—";
+
+ document.getElementById("rNet").textContent=
+  ["owner","branch_manager"].includes(currentProfile.role)?money(revenue-expenseTotal):"—";
+
  document.getElementById("rCount").textContent=(orders||[]).length;
- document.getElementById("rCompleted").textContent=(orders||[]).filter(o=>o.status==="delivered").length;
- document.getElementById("rPending").textContent=(orders||[]).filter(o=>!["delivered","cancelled"].includes(o.status)).length;
+
+ document.getElementById("rCompleted").textContent=
+  (orders||[]).filter(o=>o.status==="delivered").length;
+
+ document.getElementById("rPending").textContent=
+  (orders||[]).filter(o=>!["delivered","cancelled"].includes(o.status)).length;
+
  message("reportRange",t("range")+": "+from+" — "+to+" | "+t("incomeNote"));
- const ob=document.getElementById("reportOrdersBody");ob.innerHTML="";
- (orders||[]).forEach(o=>{const tr=document.createElement("tr");[o.order_number, o.received_at?new Date(o.received_at).toLocaleString(language==="ar"?"ar-OM":"en-GB"):"",o.customer_name,o.service_name,statusLabel(o.status),money(o.total)].forEach(v=>{const td=document.createElement("td");td.textContent=v??"";tr.appendChild(td)});ob.appendChild(tr)});
- const eb=document.getElementById("reportExpensesBody");eb.innerHTML="";
- exps.forEach(e=>{const tr=document.createElement("tr");[e.expense_date,e.description,e.category,money(e.amount)].forEach(v=>{const td=document.createElement("td");td.textContent=v??"";tr.appendChild(td)});eb.appendChild(tr)});
- if(!(orders||[]).length)ob.innerHTML='<tr><td colspan="6">'+t("noData")+'</td></tr>';
- if(!exps.length)eb.innerHTML='<tr><td colspan="4">'+t("noData")+'</td></tr>';
+
+ const ob=document.getElementById("reportOrdersBody");
+ ob.innerHTML="";
+
+ (orders||[]).forEach(o=>{
+  const tr=document.createElement("tr");
+
+  [
+   o.order_number,
+   o.received_at?new Date(o.received_at).toLocaleString(language==="ar"?"ar-OM":"en-GB"):"",
+   o.customer_name,
+   o.service_name,
+   statusLabel(o.status),
+   money(o.total)
+  ].forEach(v=>{
+   const td=document.createElement("td");
+   td.textContent=v??"";
+   tr.appendChild(td);
+  });
+
+  ob.appendChild(tr);
+ });
+
+ const eb=document.getElementById("reportExpensesBody");
+ eb.innerHTML="";
+
+ exps.forEach(e=>{
+  const tr=document.createElement("tr");
+
+  [e.expense_date,e.description,e.category,money(e.amount)].forEach(v=>{
+   const td=document.createElement("td");
+   td.textContent=v??"";
+   tr.appendChild(td);
+  });
+
+  eb.appendChild(tr);
+ });
+
+ if(!(orders||[]).length){
+  ob.innerHTML='<tr><td colspan="6">'+t("noData")+'</td></tr>';
+ }
+
+ if(!exps.length){
+  eb.innerHTML='<tr><td colspan="4">'+t("noData")+'</td></tr>';
+ }
+
  message("reportMessage","");
 }
-document.getElementById("reportPeriod").addEventListener("change",()=>{if(document.getElementById("reportPeriod").value!=="custom")applyReportPeriod()});
-document.getElementById("reportFrom").addEventListener("change",()=>document.getElementById("reportPeriod").value="custom");
-document.getElementById("reportTo").addEventListener("change",()=>document.getElementById("reportPeriod").value="custom");
 
-async function logout(){await db.auth.signOut();location.reload()}
+document.getElementById("reportPeriod").addEventListener("change",()=>{
+ if(document.getElementById("reportPeriod").value!=="custom"){
+  applyReportPeriod();
+ }
+});
+
+document.getElementById("reportFrom").addEventListener("change",()=>{
+ document.getElementById("reportPeriod").value="custom";
+});
+
+document.getElementById("reportTo").addEventListener("change",()=>{
+ document.getElementById("reportPeriod").value="custom";
+});
+
+async function logout(){
+ await db.auth.signOut();
+ location.reload();
+}
+
 db.auth.onAuthStateChange((event,session)=>{
  if(event==="PASSWORD_RECOVERY"){
   document.getElementById("loginSection").classList.add("hidden");
   document.getElementById("recoverySection").classList.remove("hidden");
  }
 });
+
 db.auth.getSession().then(async ({data,error})=>{
  if(error||!data.session)return;
+
  currentUser=data.session.user;
+
  if(location.hash.includes("type=recovery")){
-  document.getElementById("loginSection").classList.add("hidden");document.getElementById("recoverySection").classList.remove("hidden");return;
+  document.getElementById("loginSection").classList.add("hidden");
+  document.getElementById("recoverySection").classList.remove("hidden");
+  return;
  }
+
  await loadProfile();
 });
+
 document.getElementById("expenseDate").value=todayISO();
 applyLanguage();
 </script>
 </body>
 </html>
-
-  
