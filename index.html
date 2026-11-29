@@ -369,7 +369,7 @@ async function createEmployee(){
  message.textContent = "جارٍ إنشاء الحساب...";
 
  try{
-  const {data,error} = await db.functions.invoke("create-user",{
+  const {data,error} = await db.functions.invoke("create-user-v2",{
    body:{
     full_name,
     email,
