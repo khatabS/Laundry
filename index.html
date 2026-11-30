@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>نظام إدارة المغسلة</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f2f5f8;color:#253247;font-family:Arial,sans-serif}
@@ -198,7 +199,7 @@ th{background:#edf2f7}.nav{display:grid;grid-template-columns:repeat(auto-fit,mi
 </section>
 </div>
 
-  <script>
+<script>
 const SUPABASE_URL = "https://tnwjnsulimaafmpjaniq.supabase.co";
 const SUPABASE_KEY = "sb_publishable_FcTbrCwFtmPHnQV-2I5ijA_JJlBrdI4";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -207,13 +208,12 @@ let currentUser=null,currentProfile=null,ordersCache=[],branchesCache=[],expense
 let laundrySettings={laundry_name:"نظام إدارة المغسلة",logo_url:null};
 let language=localStorage.getItem("laundry_language")||"ar";
 
-const I18N={
+  const I18N={
 ar:{
 appTitle:"نظام إدارة المغسلة",settings:"إعدادات المغسلة",laundryName:"اسم المغسلة",logo:"شعار المغسلة",saveSettings:"حفظ الإعدادات",removeLogo:"حذف الشعار",settingsSaved:"تم حفظ إعدادات المغسلة بنجاح.",logoRemoved:"تم حذف الشعار.",logoUpload:"رفع الشعار",subtitle:"إدارة الطلبات والفروع والموظفين",loginTitle:"تسجيل الدخول",email:"البريد الإلكتروني",password:"كلمة المرور",login:"تسجيل الدخول",forgot:"نسيت كلمة المرور؟",newPasswordTitle:"تعيين كلمة مرور جديدة",newPassword:"كلمة المرور الجديدة (8 أحرف على الأقل)",savePassword:"حفظ كلمة المرور",totalOrders:"إجمالي الطلبات",newOrders:"طلبات جديدة",readyOrders:"طلبات جاهزة",orders:"الطلبات",newOrder:"طلب جديد",customers:"العملاء",expenses:"المصروفات",reports:"التقارير",users:"إدارة المستخدمين",logout:"خروج",laundryOrders:"طلبات المغسلة",refreshOrders:"تحديث الطلبات",orderNo:"رقم الطلب",customer:"العميل",phone:"الهاتف",service:"الخدمة",amount:"المبلغ",status:"الحالة",addOrderTitle:"إضافة طلب جديد",chooseBranch:"اختر الفرع",customerName:"اسم العميل",quantity:"الكمية",unitPrice:"سعر الوحدة",discount:"الخصم",deliveryDate:"موعد التسليم",notes:"ملاحظات",saveOrder:"حفظ الطلب",showCustomers:"عرض العملاء",branch:"الفرع",expenseDescription:"وصف المصروف",expenseCategory:"التصنيف (مثال: كهرباء، مواد)",expenseAmount:"المبلغ",expenseDate:"تاريخ المصروف",saveExpense:"حفظ المصروف",cancel:"إلغاء",expenseList:"قائمة المصروفات",refresh:"تحديث",date:"التاريخ",description:"الوصف",category:"التصنيف",actions:"الإجراءات",period:"الفترة",today:"اليوم",thisWeek:"هذا الأسبوع",thisMonth:"هذا الشهر",thisYear:"هذه السنة",custom:"فترة مخصصة",fromDate:"من تاريخ",toDate:"إلى تاريخ",allBranches:"كل الفروع",showReport:"عرض التقرير",revenue:"الإيرادات",expensesTotal:"المصروفات",netIncome:"صافي الدخل",ordersCount:"عدد الطلبات",completed:"مكتملة/مسلمة",pending:"غير مكتملة",orderDetails:"تفاصيل الطلبات",expenseDetails:"تفاصيل المصروفات",print:"طباعة التقرير",usersHelp:"إضافة الموظفين ومديري الفروع وتحديد صلاحياتهم.",addUser:"إضافة مستخدم جديد",employeeName:"اسم الموظف",passwordMin:"كلمة المرور (8 أحرف على الأقل)",permissionType:"نوع الصلاحية",staff:"موظف",branchManager:"مدير فرع",createAccount:"إنشاء حساب المستخدم",registeredUsers:"المستخدمون المسجلون",allBranchesLabel:"جميع الفروع",owner:"المالك",active:"نشط",inactive:"معطل",enable:"تفعيل الحساب",disable:"تعطيل الحساب",new:"جديد",washing:"قيد الغسيل",ironing:"قيد الكي",ready:"جاهز",delivered:"تم التسليم",cancelled:"ملغي",save:"حفظ",edit:"تعديل",delete:"حذف",noData:"لا توجد بيانات",loading:"جارٍ التحميل...",selectBranch:"اختر الفرع",resetSent:"تم إرسال رابط استعادة كلمة المرور إلى بريدك إذا كان مسجلاً.",resetError:"تعذر إرسال رابط الاستعادة: ",passwordChanged:"تم تحديث كلمة المرور بنجاح.",recoveryError:"تعذر تحديث كلمة المرور: ",enterEmail:"أدخل بريدك الإلكتروني أولاً.",fillFields:"يرجى تعبئة جميع الحقول.",created:"تم إنشاء المستخدم بنجاح",expenseSaved:"تم حفظ المصروف.",expenseUpdated:"تم تحديث المصروف.",expenseDeleted:"تم حذف المصروف.",confirmDelete:"هل تريد حذف هذا المصروف؟",noPermission:"ليس لديك صلاحية الوصول.",reportError:"تعذر تحميل التقرير: ",range:"الفترة",statusError:"تعذر تحديث الحالة: ",orderSaved:"تم حفظ الطلب بنجاح",orderError:"تعذر حفظ الطلب: ",userError:"تعذر إنشاء الحساب: ",userListError:"تعذر تحميل المستخدمين: ",branchError:"تعذر تحميل الفروع",all:"الكل",currency:"ر.ع",incomeNote:"الإيرادات محسوبة من الطلبات غير الملغاة حسب تاريخ استلام الطلب.",searchOrders:"ابحث برقم الطلب أو اسم العميل أو الهاتف أو الخدمة",searchCustomers:"ابحث عن عميل أو رقم هاتف",searchUsers:"ابحث عن مستخدم",editOrder:"تعديل الطلب",deleteOrder:"حذف الطلب",confirmDeleteOrder:"هل تريد حذف هذا الطلب نهائياً؟",orderUpdated:"تم تحديث الطلب بنجاح.",orderDeleted:"تم حذف الطلب.",deleteUser:"حذف المستخدم",confirmDeleteUser:"هل تريد حذف هذا المستخدم نهائياً؟ لا يمكن التراجع.",userDeleted:"تم حذف المستخدم نهائياً."},
 en:{
-appTitle:"Laundry Management System",settings:"Laundry settings",laundryName:"Laundry name",logo:"Laundry logo",saveSettings:"Save settings",removeLogo:"Remove logo",settingsSaved:"Laundry settings saved successfully.",logoRemoved:"Logo removed.",logoUpload:"Upload logo",subtitle:"Manage orders, branches and staff",loginTitle:"Sign in",email:"Email address",password:"Password",login:"Sign in",forgot:"Forgot password?",newPasswordTitle:"Set a new password",newPassword:"New password (at least 8 characters)",savePassword:"Save password",totalOrders:"Total orders",newOrders:"New orders",readyOrders:"Ready orders",orders:"Orders",newOrder:"New order",customers:"Customers",expenses:"Expenses",reports:"Reports",users:"User management",logout:"Log out",laundryOrders:"Laundry orders",refreshOrders:"Refresh orders",orderNo:"Order no.",customer:"Customer",phone:"Phone",service:"Service",amount:"Amount",status:"Status",addOrderTitle:"Add new order",chooseBranch:"Choose branch",customerName:"Customer name",quantity:"Quantity",unitPrice:"Unit price",discount:"Discount",deliveryDate:"Delivery date",notes:"Notes",saveOrder:"Save order",showCustomers:"Show customers",branch:"Branch",expenseDescription:"Expense description",expenseCategory:"Category (e.g. electricity, supplies)",expenseAmount:"Amount",expenseDate:"Expense date",saveExpense:"Save expense",cancel:"Cancel",expenseList:"Expense list",refresh:"Refresh",date:"Date",description:"Description",category:"Category",actions:"Actions",period:"Period",today:"Today",thisWeek:"This week",thisMonth:"This month",thisYear:"This year",custom:"Custom range",fromDate:"From date",toDate:"To date",allBranches:"All branches",showReport:"Show report",revenue:"Revenue",expensesTotal:"Expenses",netIncome:"Net income",ordersCount:"Order count",completed:"Completed/delivered",pending:"Not completed",orderDetails:"Order details",expenseDetails:"Expense details",print:"Print report",usersHelp:"Create staff and branch managers and assign permissions.",addUser:"Add new user",employeeName:"Employee name",passwordMin:"Password (at least 8 characters)",permissionType:"Role",staff:"Staff",branchManager:"Branch manager",createAccount:"Create user account",registeredUsers:"Registered users",allBranchesLabel:"All branches",owner:"Owner",active:"Active",inactive:"Disabled",enable:"Activate account",disable:"Disable account",new:"New",washing:"Washing",ironing:"Ironing",ready:"Ready",delivered:"Delivered",cancelled:"Cancelled",save:"Save",edit:"Edit",delete:"Delete",noData:"No data",loading:"Loading...",selectBranch:"Select branch",resetSent:"If the email is registered, a password recovery link has been sent.",resetError:"Could not send recovery link: ",passwordChanged:"Password updated successfully.",recoveryError:"Could not update password: ",enterEmail:"Enter your email first.",fillFields:"Please complete all fields.",created:"User created successfully",expenseSaved:"Expense saved.",expenseUpdated:"Expense updated.",expenseDeleted:"Expense deleted.",confirmDelete:"Delete this expense?",noPermission:"You are not authorized.",reportError:"Could not load report: ",range:"Range",statusError:"Could not update status: ",orderSaved:"Order saved successfully",orderError:"Could not save order: ",userError:"Could not create user: ",userListError:"Could not load users: ",branchError:"Could not load branches",all:"All",currency:"OMR",incomeNote:"Revenue includes non-cancelled orders by order received date.",searchOrders:"Search order number, customer, phone or service",searchCustomers:"Search customer or phone",searchUsers:"Search user",editOrder:"Edit order",deleteOrder:"Delete order",confirmDeleteOrder:"Permanently delete this order?",orderUpdated:"Order updated successfully.",orderDeleted:"Order deleted.",deleteUser:"Delete user",confirmDeleteUser:"Permanently delete this user? This cannot be undone.",userDeleted:"User permanently deleted."}
+appTitle:"Laundry Management System",settings:"Laundry settings",laundryName:"Laundry name",logo:"Laundry logo",saveSettings:"Save settings",removeLogo:"Remove logo",settingsSaved:"Laundry settings saved successfully.",logoRemoved:"Logo removed.",logoUpload:"Upload logo",subtitle:"Manage orders, branches and staff",loginTitle:"Sign in",email:"Email address",password:"Password",login:"Sign in",forgot:"Forgot password?",newPasswordTitle:"Set a new password",newPassword:"New password (at least 8 characters)",savePassword:"Save password",totalOrders:"Total orders",newOrders:"New orders",readyOrders:"Ready orders",orders:"Orders",newOrder:"New order",customers:"Customers",expenses:"Expenses",reports:"Reports",users:"User management",logout:"Log out",laundryOrders:"Laundry orders",refreshOrders:"Refresh orders",orderNo:"Order no.",customer:"Customer",phone:"Phone",service:"Service",amount:"Amount",status:"Status",addOrderTitle:"Add new order",chooseBranch:"Choose branch",customerName:"Customer name",quantity:"Quantity",unitPrice:"Unit price",discount:"Discount",deliveryDate:"Delivery date",notes:"Notes",saveOrder:"Save order",showCustomers:"Show customers",branch:"Branch",expenseDescription:"Expense description",expenseCategory:"Category (e.g. electricity, supplies)",expenseAmount:"Amount",expenseDate:"Expense date",saveExpense:"Save expense",cancel:"Cancel",expenseList:"Expense list",refresh:"Refresh",date:"Date",description:"Description",category:"Category",actions:"Actions",period:"Period",today:"Today",thisWeek:"This week",thisMonth:"This month",thisYear:"This year",custom:"Custom range",fromDate:"From date",toDate:"To date",allBranches:"All branches",showReport:"Show report",revenue:"Revenue",expensesTotal:"Expenses",netIncome:"Net income",ordersCount:"Order count",completed:"Completed/delivered",pending:"Not completed",orderDetails:"Order details",expenseDetails:"Expense details",print:"Print report",usersHelp:"Create staff and branch managers and assign permissions.",addUser:"Add new user",employeeName:"Employee name",passwordMin:"Password (at least 8 characters)",permissionType:"Role",staff:"Staff",branchManager:"Branch manager",createAccount:"Create user account",registeredUsers:"Registered users",allBranchesLabel:"All branches",owner:"Owner",active:"Active",inactive:"Disabled",enable:"Activate account",disable:"Disable account",new:"New",washing:"Washing",ironing:"Ironing",ready:"Ready",delivered:"Delivered",cancelled:"Cancelled",save:"Save",edit:"Edit",delete:"Delete",noData:"No data",loading:"Loading...",selectBranch:"Select branch",resetSent:"If the email is registered, a password recovery link has been sent.",resetError:"Could not send recovery link: ",passwordChanged:"Password updated successfully.",recoveryError:"Could not update password: ",enterEmail:"Enter your email first.",fillFields:"Please complete all fields.",created:"User created successfully",expenseSaved:"Expense saved.",expenseUpdated:"Expense updated.",expenseDeleted:"Expense deleted.",confirmDelete:"Delete this expense?",noPermission:"You are not authorized.",reportError:"Could not load report: ",range:"Range",statusError:"Could not update status: ",orderSaved:"Order saved successfully",orderError:"Could not save order: ",userError:"Could not create user: ",userListError:"Could not load users: ",branchError:"Could not load branches",all:"All",currency:"OMR",incomeNote:"Revenue includes non-cancelled orders by order received date.",searchOrders:"Search order number, customer, phone or service",searchCustomers:"Search customer or phone",searchUsers:"Search user",editOrder:"Edit order",deleteOrder:"Permanently delete this order?",confirmDeleteOrder:"Permanently delete this order?",orderUpdated:"Order updated successfully.",orderDeleted:"Order deleted.",deleteUser:"Delete user",confirmDeleteUser:"Permanently delete this user? This cannot be undone.",userDeleted:"User permanently deleted."}
 };
-
 function t(k){return (I18N[language]&&I18N[language][k])||I18N.ar[k]||k}
 function setText(el,k){if(el)el.textContent=t(k)}
 function applyLanguage(){
@@ -400,7 +400,7 @@ async function toggleUser(id,active){
  if(error){alert(error.message);return}await loadUsersList();
 }
 
-   async function loadOrders(){
+async function loadOrders(){
  if(!currentProfile)return;
  let q=db.from("orders").select("*").order("received_at",{ascending:false});
  if(currentProfile.role!=="owner")q=q.eq("branch_id",currentProfile.branch_id);
@@ -408,7 +408,8 @@ async function toggleUser(id,active){
  if(error){message("ordersMessage",error.message);return}
  ordersCache=data||[];renderOrders();
 }
-function statusLabel(s){return t(s||"new")}
+
+  function statusLabel(s){return t(s||"new")}
 function renderOrders(){
  const body=document.getElementById("ordersBody");if(!body)return;body.innerHTML="";
  const term=(document.getElementById("orderSearch")?.value||"").trim().toLowerCase();
@@ -422,7 +423,7 @@ function renderOrders(){
   const actionTd=document.createElement("td"),wrap=document.createElement("div");wrap.className="actions";
   const edit=document.createElement("button");edit.className="light";edit.textContent=t("edit");edit.onclick=()=>editOrder(o.id);
   const del=document.createElement("button");del.className="danger";del.textContent=t("delete");del.onclick=()=>deleteOrder(o.id);
-  const wa=document.createElement("button");wa.textContent="WhatsApp";wa.onclick=()=>sendOrderWhatsApp(o);
+  const wa=document.createElement("button");wa.textContent="فاتورة PDF + WhatsApp";wa.onclick=()=>sendOrderWhatsApp(o);
   wrap.append(edit,del,wa);actionTd.appendChild(wrap);tr.appendChild(actionTd);body.appendChild(tr);
  });
  if(!shown.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=7;td.textContent=t("noData");tr.appendChild(td);body.appendChild(tr)}
@@ -441,33 +442,62 @@ function editOrder(id){
 function cancelOrderEdit(){editingOrderId=null;["customerName","customerPhone","serviceName","unitPrice","notes","dueDate"].forEach(id=>document.getElementById(id).value="");document.getElementById("quantity").value=1;document.getElementById("discount").value=0;document.getElementById("saveOrderButton").textContent=t("saveOrder");document.getElementById("cancelOrderEdit").classList.add("hidden")}
 async function deleteOrder(id){if(!confirm(t("confirmDeleteOrder")))return;const {error}=await db.from("orders").delete().eq("id",id);if(error){alert(t("orderError")+error.message);return}message("ordersMessage",t("orderDeleted"));await loadOrders();await loadReport()}
 function whatsappPhone(raw){let n=String(raw||"").replace(/[^0-9]/g,"");if(n.startsWith("00"))n=n.slice(2);if(n.startsWith("0"))n="968"+n.slice(1);else if(n.length===8)n="968"+n;return n}
-function orderInvoiceText(o){return `${laundrySettings.laundry_name||t("appTitle")}\nفاتورة استلام\nرقم الطلب: ${o.order_number}\nالعميل: ${o.customer_name}\nالخدمة: ${o.service_name}\nالكمية: ${o.quantity}\nسعر الوحدة: ${money(o.unit_price)}\nالخصم: ${money(o.discount)}\nالإجمالي: ${money(o.total)}\nموعد التسليم: ${o.due_at||"غير محدد"}\nشكراً لثقتكم بنا.`}
-function sendOrderWhatsApp(o){const phone=whatsappPhone(o.customer_phone);if(!phone){alert("رقم الهاتف غير صالح");return}window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(orderInvoiceText(o)),"_blank","noopener")}
+function escapeInvoiceHtml(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+function invoiceDate(value){if(!value)return "غير محدد";try{return new Date(value).toLocaleDateString("ar-OM")}catch(e){return String(value)}}
+async function sendOrderWhatsApp(o){
+ const phone=whatsappPhone(o.customer_phone);
+ if(!phone){alert("رقم الهاتف غير صالح");return}
+ if(typeof html2pdf==="undefined"){alert("تعذر تحميل مكتبة PDF. تحقق من اتصال الإنترنت ثم أعد المحاولة.");return}
+ const waWindow=window.open("about:blank","_blank");
+ const brand=escapeInvoiceHtml(laundrySettings.laundry_name||t("appTitle"));
+ const logoUrl=String(laundrySettings.logo_url||"").trim();
+ const logo=logoUrl?`<img src="${escapeInvoiceHtml(logoUrl)}" crossorigin="anonymous" style="width:90px;height:75px;object-fit:contain;margin:0 auto 10px;display:block">`:"";
+ const wrap=document.createElement("div");
+ wrap.dir="rtl";
+ wrap.style.cssText="width:760px;padding:34px;background:#fff;color:#253247;font-family:Arial,sans-serif;direction:rtl;line-height:1.8;";
+ wrap.innerHTML=`<div style="border:2px solid #183b61;border-radius:14px;padding:26px"><div style="text-align:center;border-bottom:2px solid #e5edf5;padding-bottom:18px;margin-bottom:20px">${logo}<h1 style="font-size:27px;color:#183b61;margin:0">${brand}</h1><h2 style="font-size:21px;margin:6px 0 0">فاتورة استلام</h2></div><div style="display:flex;justify-content:space-between;gap:20px;margin-bottom:18px"><div><b>رقم الطلب:</b> ${escapeInvoiceHtml(o.order_number||o.id)}<br><b>التاريخ:</b> ${escapeInvoiceHtml(invoiceDate(o.created_at||new Date()))}</div><div><b>موعد التسليم:</b> ${escapeInvoiceHtml(invoiceDate(o.due_at))}</div></div><table style="width:100%;border-collapse:collapse;margin:14px 0"><tr style="background:#edf3f8"><th style="padding:10px;border:1px solid #d8e1ea;text-align:right">البيان</th><th style="padding:10px;border:1px solid #d8e1ea;text-align:right">التفاصيل</th></tr><tr><td style="padding:10px;border:1px solid #d8e1ea">اسم العميل</td><td style="padding:10px;border:1px solid #d8e1ea">${escapeInvoiceHtml(o.customer_name)}</td></tr><tr><td style="padding:10px;border:1px solid #d8e1ea">رقم الهاتف</td><td style="padding:10px;border:1px solid #d8e1ea">${escapeInvoiceHtml(o.customer_phone)}</td></tr><tr><td style="padding:10px;border:1px solid #d8e1ea">الخدمة</td><td style="padding:10px;border:1px solid #d8e1ea">${escapeInvoiceHtml(o.service_name)}</td></tr><tr><td style="padding:10px;border:1px solid #d8e1ea">الكمية</td><td style="padding:10px;border:1px solid #d8e1ea">${escapeInvoiceHtml(o.quantity)}</td></tr><tr><td style="padding:10px;border:1px solid #d8e1ea">سعر الوحدة</td><td style="padding:10px;border:1px solid #d8e1ea">${escapeInvoiceHtml(money(o.unit_price))}</td></tr><tr><td style="padding:10px;border:1px solid #d8e1ea">الخصم</td><td style="padding:10px;border:1px solid #d8e1ea">${escapeInvoiceHtml(money(o.discount))}</td></tr><tr style="background:#edf3f8;font-weight:bold"><td style="padding:12px;border:1px solid #d8e1ea">الإجمالي</td><td style="padding:12px;border:1px solid #d8e1ea;color:#183b61;font-size:19px">${escapeInvoiceHtml(money(o.total))}</td></tr></table><div style="margin-top:28px;text-align:center;color:#526579;border-top:1px solid #e5edf5;padding-top:16px">شكراً لثقتكم بنا، ونسعد بخدمتكم دائماً</div></div>`;
+ document.body.appendChild(wrap);
+ try{
+  const filename="invoice-"+String(o.order_number||o.id||"order").replace(/[^a-zA-Z0-9_-]/g,"-")+".pdf";
+  await html2pdf().set({margin:8,filename,image:{type:"jpeg",quality:0.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff"},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}}).from(wrap).save();
+  if(waWindow)waWindow.location.href="https://wa.me/"+phone+"?text="+encodeURIComponent("مرحباً، مرفق فاتورة طلبكم من "+(laundrySettings.laundry_name||t("appTitle"))+". شكراً لثقتكم بنا.");
+ }catch(error){if(waWindow)waWindow.close();console.error("PDF invoice error:",error);alert("تعذر إنشاء الفاتورة PDF. يرجى المحاولة مرة أخرى.")}
+ finally{wrap.remove()}
+}
 
-async function addOrder(){
+  async function addOrder(){
  const msg=document.getElementById("addMessage");if(!currentProfile){msg.textContent=t("noPermission");return}
  const name=document.getElementById("customerName").value.trim(),phone=document.getElementById("customerPhone").value.trim(),service=document.getElementById("serviceName").value.trim(),quantity=Number(document.getElementById("quantity").value),price=Number(document.getElementById("unitPrice").value),discount=Number(document.getElementById("discount").value||0);
  if(!name||!phone||!service||quantity<1||price<0||discount<0){msg.textContent=t("fillFields");return}
  const branchId=currentProfile.role==="owner"?document.getElementById("orderBranch").value:currentProfile.branch_id;
  if(!branchId){msg.textContent=t("selectBranch");return}
  const payload={branch_id:branchId,customer_name:name,customer_phone:phone,service_name:service,quantity,unit_price:price,discount,total:Math.max(0,quantity*price-discount),status:"new",notes:document.getElementById("notes").value.trim(),due_at:document.getElementById("dueDate").value?document.getElementById("dueDate").value.slice(0,10):null,created_by:currentUser.id};
- const waWindow=editingOrderId?null:window.open("about:blank","_blank");
  let result;
  if(editingOrderId)result=await db.from("orders").update(payload).eq("id",editingOrderId).select("*").single();
  else result=await db.from("orders").insert(payload).select("*").single();
- if(result.error){if(waWindow)waWindow.close();msg.textContent=t("orderError")+result.error.message;return}
+ if(result.error){msg.textContent=t("orderError")+result.error.message;return}
  const saved=result.data;
+ // Keep the customer directory populated without creating duplicate phone entries per branch.
  try{
   const {data:existingCustomer}=await db.from("customers").select("id").eq("branch_id",branchId).eq("phone",phone).maybeSingle();
   if(existingCustomer?.id)await db.from("customers").update({full_name:name}).eq("id",existingCustomer.id);
   else await db.from("customers").insert({branch_id:branchId,full_name:name,phone,created_by:currentUser.id});
  }catch(customerError){console.warn("Customer directory update:",customerError)}
  msg.textContent=editingOrderId?t("orderUpdated"):t("orderSaved");
- if(waWindow&&saved){const phoneDigits=whatsappPhone(saved.customer_phone);if(phoneDigits)waWindow.location.href="https://wa.me/"+phoneDigits+"?text="+encodeURIComponent(orderInvoiceText(saved));else waWindow.close()}
  cancelOrderEdit();await loadOrders();showPanel("ordersPanel");
 }
 
-async function updateStatus(id,status){const {error}=await db.from("orders").update({status}).eq("id",id);if(error){alert(t("statusError")+error.message)}else await loadOrders()}
+async function updateStatus(id,status){
+ const order=ordersCache.find(x=>String(x.id)===String(id));
+ const previousStatus=order?.status;
+ let waWindow=null;
+ const phone=order?whatsappPhone(order.customer_phone):"";
+ if(status==="ready"&&previousStatus!=="ready"&&phone)waWindow=window.open("about:blank","_blank");
+ const {error}=await db.from("orders").update({status}).eq("id",id);
+ if(error){if(waWindow)waWindow.close();alert(t("statusError")+error.message);return}
+ if(waWindow&&order){const readyMessage="طلبك جاهز للتسليم";waWindow.location.href="https://wa.me/"+phone+"?text="+encodeURIComponent(readyMessage)}
+ await loadOrders();
+}
 
 async function loadCustomers(){
  const list=document.getElementById("customersList");list.textContent=t("loading");
@@ -523,7 +553,6 @@ function editExpense(id){
 async function deleteExpense(id){
  if(!confirm(t("confirmDelete")))return;const {error}=await db.from("expenses").delete().eq("id",id);if(error){alert(error.message);return}message("expenseMessage",t("expenseDeleted"));await loadExpenses();await loadReport();
 }
-
 function applyReportPeriod(){
  const period=document.getElementById("reportPeriod").value;const now=new Date();let from=new Date(now),to=new Date(now);
  if(period==="week"){const day=(now.getDay()+6)%7;from.setDate(now.getDate()-day)}
@@ -590,4 +619,5 @@ applyLanguage();
 loadLaundrySettings();
 </script>
 </body>
-</html> 
+</html>
+  
