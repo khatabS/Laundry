@@ -1,70 +1,152 @@
-    <div class="grid" style="margin-top:12px">
-      <div class="stats"><span data-i18n="revenue">الإيرادات</span><strong id="rRevenue">0.000</strong></div>
-      <div class="stats"><span data-i18n="expensesTotal">المصروفات</span><strong id="rExpenses">0.000</strong></div>
-      <div class="stats"><span data-i18n="netIncome">صافي الدخل</span><strong id="rNet">0.000</strong></div>
-      <div class="stats"><span data-i18n="ordersCount">عدد الطلبات</span><strong id="rCount">0</strong></div>
-      <div class="stats"><span data-i18n="completed">مكتملة/مسلمة</span><strong id="rCompleted">0</strong></div>
-      <div class="stats"><span data-i18n="pending">غير مكتملة</span><strong id="rPending">0</strong></div>
-    </div>
-    <p class="small" id="reportRange"></p>
-    <h4 data-i18n="orderDetails">تفاصيل الطلبات</h4>
-    <div class="table-wrap"><table><thead><tr>
-      <th data-i18n="orderNo">رقم الطلب</th><th data-i18n="date">التاريخ</th><th data-i18n="customer">العميل</th>
-      <th data-i18n="service">الخدمة</th><th data-i18n="status">الحالة</th><th data-i18n="amount">المبلغ</th>
-    </tr></thead><tbody id="reportOrdersBody"></tbody></table></div>
-    <h4 data-i18n="expenseDetails">تفاصيل المصروفات</h4>
-    <div class="table-wrap"><table><thead><tr>
-      <th data-i18n="date">التاريخ</th><th data-i18n="description">الوصف</th><th data-i18n="category">التصنيف</th><th data-i18n="amount">المبلغ</th>
-    </tr></thead><tbody id="reportExpensesBody"></tbody></table></div>
-    <button class="no-print" onclick="window.print()" data-i18n="print">طباعة التقرير</button>
-    <p id="reportMessage" class="small"></p>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نظام إدارة المغسلة</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f8;color:#253247;font-family:Arial,sans-serif}
+header{background:#142d4e;color:white;padding:18px;text-align:center}
+header h2{margin:0 0 7px}
+.brand-row{display:flex;align-items:center;justify-content:center;gap:12px;min-height:54px}.brand-logo{width:54px;height:54px;object-fit:contain;border-radius:9px;background:#fff;padding:3px}.print-brand{display:none;text-align:center;margin:0 0 16px}.print-brand img{max-width:90px;max-height:75px;object-fit:contain}.print-brand h2{margin:7px 0}
+@media print{.print-brand{display:block!important}}
+.container{max-width:1150px;margin:20px auto;padding:12px}
+.card{background:white;border-radius:13px;padding:17px;margin-bottom:15px;box-shadow:0 3px 12px #0001}
+input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #dce2e9;border-radius:8px;font-size:15px;background:white;color:#253247}
+button{border:0;border-radius:8px;padding:11px 14px;background:#147d75;color:white;font-weight:bold;cursor:pointer;margin:4px 0}
+button.secondary{background:#29415f}button.danger{background:#b83d48}button.light{background:#e8f1f0;color:#147d75}
+button:disabled{opacity:.5;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}
+.stats{background:#eaf5f3;padding:14px;border-radius:10px;text-align:center}
+.stats strong{display:block;font-size:23px;color:#147d75;margin-top:8px}
+.hidden{display:none!important}.small{font-size:13px;color:#697586}
+.message{padding:9px;border-radius:7px;margin-top:8px}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:680px}
+th,td{padding:10px;border-bottom:1px solid #e9edf1;text-align:start;vertical-align:top}
+th{background:#edf2f7}.nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px}
+.nav button{width:100%}.user-item{border:1px solid #e4e8ed;border-radius:9px;padding:12px;margin:9px 0}
+.user-item p{margin:7px 0}.badge{display:inline-block;padding:5px 9px;background:#eaf5f3;color:#147d75;border-radius:20px;font-size:12px}
+.badge.off{background:#fcebec;color:#b83d48}.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;align-items:end}
+.actions{display:flex;gap:6px;flex-wrap:wrap}.muted{color:#697586}
+@media(max-width:600px){.container{padding:8px}.card{padding:13px}}
+@media print{header,.nav,.no-print,button{display:none!important}body{background:#fff}.container{max-width:none;margin:0;padding:0}.card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}.table-wrap{overflow:visible}table{min-width:0;font-size:11px}th,td{padding:6px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="actions" style="justify-content:flex-end;max-width:1150px;margin:auto">
+    <button class="secondary no-print" id="langButton" onclick="toggleLanguage()">English</button>
   </div>
+  <div class="brand-row"><img id="headerLogo" class="brand-logo hidden" alt="Laundry logo"><h2 id="headerLaundryName" data-i18n="appTitle">نظام إدارة المغسلة</h2></div>
+  <div id="userInfo" data-i18n="subtitle">إدارة الطلبات والفروع والموظفين</div>
+</header>
 
-  <div id="settingsPanel" class="card hidden">
-    <h3 data-i18n="settings">إعدادات المغسلة</h3>
-    <label data-i18n="laundryName">اسم المغسلة</label>
-    <input id="laundryNameInput" type="text" maxlength="120" placeholder="اسم المغسلة">
-    <label data-i18n="logo">شعار المغسلة</label>
-    <input id="laundryLogoInput" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
-    <div style="margin:12px 0"><img id="settingsLogoPreview" class="hidden" alt="Logo preview" style="max-width:150px;max-height:110px;object-fit:contain;border:1px solid #ddd;border-radius:8px;padding:5px"></div>
-    <button onclick="saveLaundrySettings()" data-i18n="saveSettings">حفظ الإعدادات</button>
-    <button class="danger" onclick="removeLaundryLogo()" data-i18n="removeLogo">حذف الشعار</button>
-    <p id="settingsMessage" class="small"></p>
-  </div>
-
-  <div id="usersPanel" class="card hidden">
-    <h3 data-i18n="users">إدارة المستخدمين</h3><p class="small" data-i18n="usersHelp">إضافة الموظفين ومديري الفروع وتحديد صلاحياتهم.</p>
-    <h4 data-i18n="addUser">إضافة مستخدم جديد</h4>
-    <input id="newFullName" data-ph="employeeName" placeholder="اسم الموظف">
-    <input id="newEmail" type="email" data-ph="email" placeholder="البريد الإلكتروني">
-    <input id="newPassword" type="password" data-ph="passwordMin" placeholder="كلمة المرور (8 أحرف على الأقل)">
-    <label data-i18n="permissionType">نوع الصلاحية</label>
-    <select id="newRole"><option value="staff" data-i18n="staff">موظف</option><option value="branch_manager" data-i18n="branchManager">مدير فرع</option></select>
-    <label data-i18n="branch">الفرع</label><select id="newBranch"></select>
-    <button style="width:100%" onclick="createEmployee()" data-i18n="createAccount">إنشاء حساب المستخدم</button><p id="userMessage" class="small"></p>
-    <hr><h4 data-i18n="registeredUsers">المستخدمون المسجلون</h4>
-    <div class="actions"><button class="light" onclick="loadUsersList()" data-i18n="refresh">تحديث القائمة</button><input id="usersSearch" type="search" oninput="filterUsersList()" data-ph="searchUsers" placeholder="ابحث عن مستخدم" style="max-width:430px"></div><div id="usersList"></div>
-  </div>
+<div class="container">
+<section id="loginSection" class="card">
+  <div class="brand-row login-brand"><img id="loginLogo" class="brand-logo hidden" alt="Laundry logo"><h2 id="loginLaundryName">نظام إدارة المغسلة</h2></div>
+  <h3 data-i18n="loginTitle">تسجيل الدخول</h3>
+  <input id="email" type="email" data-ph="email" placeholder="البريد الإلكتروني" autocomplete="username">
+  <input id="password" type="password" data-ph="password" placeholder="كلمة المرور" autocomplete="current-password">
+  <button style="width:100%" onclick="login()" data-i18n="login">تسجيل الدخول</button>
+  <button class="light" style="width:100%" onclick="sendPasswordReset()" data-i18n="forgot">نسيت كلمة المرور؟</button>
+  <p id="loginMessage" class="small"></p>
 </section>
-</div>
 
-<script>
-const SUPABASE_URL = "https://tnwjnsulimaafmpjaniq.supabase.co";
-const SUPABASE_KEY = "sb_publishable_FcTbrCwFtmPHnQV-2I5ijA_JJlBrdI4";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+<section id="recoverySection" class="card hidden">
+  <h3 data-i18n="newPasswordTitle">تعيين كلمة مرور جديدة</h3>
+  <input id="recoveryPassword" type="password" data-ph="newPassword" placeholder="كلمة المرور الجديدة (8 أحرف على الأقل)">
+  <button onclick="saveNewPassword()" data-i18n="savePassword">حفظ كلمة المرور</button>
+  <p id="recoveryMessage" class="small"></p>
+</section>
 
-let currentUser=null,currentProfile=null,ordersCache=[],branchesCache=[],expensesCache=[],customersCache=[],editingExpenseId=null,editingOrderId=null;
-let laundrySettings={laundry_name:"نظام إدارة المغسلة",logo_url:null};
-let language=localStorage.getItem("laundry_language")||"ar";
+<section id="appSection" class="hidden">
+  <div class="card">
+    <div class="grid">
+      <div class="stats"><span data-i18n="totalOrders">إجمالي الطلبات</span><strong id="totalOrders">0</strong></div>
+      <div class="stats"><span data-i18n="newOrders">طلبات جديدة</span><strong id="newOrders">0</strong></div>
+      <div class="stats"><span data-i18n="readyOrders">طلبات جاهزة</span><strong id="readyOrders">0</strong></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="nav">
+      <button onclick="showPanel('ordersPanel')" data-i18n="orders">الطلبات</button>
+      <button onclick="showPanel('addPanel')" data-i18n="newOrder">طلب جديد</button>
+      <button onclick="showPanel('customersPanel')" data-i18n="customers">العملاء</button>
+      <button onclick="showPanel('expensesPanel')" id="expensesNav" class="hidden" data-i18n="expenses">المصروفات</button>
+      <button onclick="showPanel('reportsPanel');loadReport()" data-i18n="reports">التقارير</button>
+      <button id="usersNav" class="hidden" onclick="openUsers()" data-i18n="users">إدارة المستخدمين</button>
+      <button id="settingsNav" class="hidden" onclick="openSettings()" data-i18n="settings">إعدادات المغسلة</button>
+      <button class="secondary" onclick="logout()" data-i18n="logout">خروج</button>
+    </div>
+  </div>
 
-const I18N={
-ar:{
-appTitle:"نظام إدارة المغسلة",settings:"إعدادات المغسلة",laundryName:"اسم المغسلة",logo:"شعار المغسلة",saveSettings:"حفظ الإعدادات",removeLogo:"حذف الشعار",settingsSaved:"تم حفظ إعدادات المغسلة بنجاح.",logoRemoved:"تم حذف الشعار.",logoUpload:"رفع الشعار",subtitle:"إدارة الطلبات والفروع والموظفين",loginTitle:"تسجيل الدخول",email:"البريد الإلكتروني",password:"كلمة المرور",login:"تسجيل الدخول",forgot:"نسيت كلمة المرور؟",newPasswordTitle:"تعيين كلمة مرور جديدة",newPassword:"كلمة المرور الجديدة (8 أحرف على الأقل)",savePassword:"حفظ كلمة المرور",totalOrders:"إجمالي الطلبات",newOrders:"طلبات جديدة",readyOrders:"طلبات جاهزة",orders:"الطلبات",newOrder:"طلب جديد",customers:"العملاء",expenses:"المصروفات",reports:"التقارير",users:"إدارة المستخدمين",logout:"خروج",laundryOrders:"طلبات المغسلة",refreshOrders:"تحديث الطلبات",orderNo:"رقم الطلب",customer:"العميل",phone:"الهاتف",service:"الخدمة",amount:"المبلغ",status:"الحالة",addOrderTitle:"إضافة طلب جديد",chooseBranch:"اختر الفرع",customerName:"اسم العميل",quantity:"الكمية",unitPrice:"سعر الوحدة",discount:"الخصم",deliveryDate:"موعد التسليم",notes:"ملاحظات",saveOrder:"حفظ الطلب",showCustomers:"عرض العملاء",branch:"الفرع",expenseDescription:"وصف المصروف",expenseCategory:"التصنيف (مثال: كهرباء، مواد)",expenseAmount:"المبلغ",expenseDate:"تاريخ المصروف",saveExpense:"حفظ المصروف",cancel:"إلغاء",expenseList:"قائمة المصروفات",refresh:"تحديث",date:"التاريخ",description:"الوصف",category:"التصنيف",actions:"الإجراءات",period:"الفترة",today:"اليوم",thisWeek:"هذا الأسبوع",thisMonth:"هذا الشهر",thisYear:"هذه السنة",custom:"فترة مخصصة",fromDate:"من تاريخ",toDate:"إلى تاريخ",allBranches:"كل الفروع",showReport:"عرض التقرير",revenue:"الإيرادات",expensesTotal:"المصروفات",netIncome:"صافي الدخل",ordersCount:"عدد الطلبات",completed:"مكتملة/مسلمة",pending:"غير مكتملة",orderDetails:"تفاصيل الطلبات",expenseDetails:"تفاصيل المصروفات",print:"طباعة التقرير",usersHelp:"إضافة الموظفين ومديري الفروع وتحديد صلاحياتهم.",addUser:"إضافة مستخدم جديد",employeeName:"اسم الموظف",passwordMin:"كلمة المرور (8 أحرف على الأقل)",permissionType:"نوع الصلاحية",staff:"موظف",branchManager:"مدير فرع",createAccount:"إنشاء حساب المستخدم",registeredUsers:"المستخدمون المسجلون",allBranchesLabel:"جميع الفروع",owner:"المالك",active:"نشط",inactive:"معطل",enable:"تفعيل الحساب",disable:"تعطيل الحساب",new:"جديد",washing:"قيد الغسيل",ironing:"قيد الكي",ready:"جاهز",delivered:"تم التسليم",cancelled:"ملغي",save:"حفظ",edit:"تعديل",delete:"حذف",noData:"لا توجد بيانات",loading:"جارٍ التحميل...",selectBranch:"اختر الفرع",resetSent:"تم إرسال رابط استعادة كلمة المرور إلى بريدك إذا كان مسجلاً.",resetError:"تعذر إرسال رابط الاستعادة: ",passwordChanged:"تم تحديث كلمة المرور بنجاح.",recoveryError:"تعذر تحديث كلمة المرور: ",enterEmail:"أدخل بريدك الإلكتروني أولاً.",fillFields:"يرجى تعبئة جميع الحقول.",created:"تم إنشاء المستخدم بنجاح",expenseSaved:"تم حفظ المصروف.",expenseUpdated:"تم تحديث المصروف.",expenseDeleted:"تم حذف المصروف.",confirmDelete:"هل تريد حذف هذا المصروف؟",noPermission:"ليس لديك صلاحية الوصول.",reportError:"تعذر تحميل التقرير: ",statusError:"تعذر تحديث الحالة: ",orderSaved:"تم حفظ الطلب بنجاح",orderError:"تعذر حفظ الطلب: ",userError:"تعذر إنشاء الحساب: ",userListError:"تعذر تحميل المستخدمين: ",branchError:"تعذر تحميل الفروع",all:"الكل",currency:"ر.ع",incomeNote:"الإيرادات محسوبة من الطلبات غير الملغاة حسب تاريخ استلام الطلب.",searchOrders:"ابحث برقم الطلب أو اسم العميل أو الهاتف أو الخدمة",searchCustomers:"ابحث عن عميل أو رقم هاتف",searchUsers:"ابحث عن مستخدم",editOrder:"تعديل الطلب",deleteOrder:"حذف الطلب",confirmDeleteOrder:"هل تريد حذف هذا الطلب نهائياً؟",orderUpdated:"تم تحديث الطلب بنجاح.",orderDeleted:"تم حذف الطلب.",deleteUser:"حذف المستخدم",confirmDeleteUser:"هل تريد حذف هذا المستخدم نهائياً؟ لا يمكن التراجع.",userDeleted:"تم حذف المستخدم نهائياً."},
-en:{
-appTitle:"Laundry Management System",settings:"Laundry settings",laundryName:"Laundry name",logo:"Laundry logo",saveSettings:"Save settings",removeLogo:"Remove logo",settingsSaved:"Laundry settings saved successfully.",logoRemoved:"Logo removed.",logoUpload:"Upload logo",subtitle:"Manage orders, branches and staff",loginTitle:"Sign in",email:"Email address",password:"Password",login:"Sign in",forgot:"Forgot password?",newPasswordTitle:"Set a new password",newPassword:"New password (at least 8 characters)",savePassword:"Save password",totalOrders:"Total orders",newOrders:"New orders",readyOrders:"Ready orders",orders:"Orders",newOrder:"New order",customers:"Customers",expenses:"Expenses",reports:"Reports",users:"User management",logout:"Log out",laundryOrders:"Laundry orders",refreshOrders:"Refresh orders",orderNo:"Order no.",customer:"Customer",phone:"Phone",service:"Service",amount:"Amount",status:"Status",addOrderTitle:"Add new order",chooseBranch:"Choose branch",customerName:"Customer name",quantity:"Quantity",unitPrice:"Unit price",discount:"Discount",deliveryDate:"Delivery date",notes:"Notes",saveOrder:"Save order",showCustomers:"Show customers",branch:"Branch",expenseDescription:"Expense description",expenseCategory:"Category (e.g. electricity, supplies)",expenseAmount:"Amount",expenseDate:"Expense date",saveExpense:"Save expense",cancel:"Cancel",expenseList:"Expenses list",refresh:"Refresh",date:"Date",description:"Description",category:"Category",actions:"Actions",period:"Period",today:"Today",thisWeek:"This week",thisMonth:"This month",thisYear:"This year",custom:"Custom range",fromDate:"From date",toDate:"To date",allBranches:"All branches",showReport:"Show report",revenue:"Revenue",expensesTotal:"Expenses",netIncome:"Net income",ordersCount:"Order count",completed:"Completed/delivered",pending:"Not completed",orderDetails:"Order details",expenseDetails:"Expense details",print:"Print report",usersHelp:"Create staff and branch managers and assign permissions.",addUser:"Add new user",employeeName:"Employee name",passwordMin:"Password (at least 8 characters)",permissionType:"Role",staff:"Staff",branchManager:"Branch manager",createAccount:"Create user account",registeredUsers:"Registered users",allBranchesLabel:"All branches",owner:"Owner",active:"Active",inactive:"Disabled",enable:"Activate account",disable:"Disable account",new:"New",washing:"Washing",ironing:"Ironing",ready:"Ready",delivered:"Delivered",cancelled:"Cancelled",save:"Save",edit:"Edit",delete:"Delete",noData:"No data",loading:"Loading...",selectBranch:"Select branch",resetSent:"If the email is registered, a password recovery link has been sent.",resetError:"Could not send recovery link: ",passwordChanged:"Password updated successfully.",recoveryError:"Could not update password: ",enterEmail:"Enter your email first.",fillFields:"Please complete all fields.",created:"User created successfully",expenseSaved:"Expense saved.",expenseUpdated:"Expense updated.",expenseDeleted:"Expense deleted.",confirmDelete:"Delete this expense?",noPermission:"You are not authorized.",reportError:"Could not load report: ",statusError:"Could not update status: ",orderSaved:"Order saved successfully",orderError:"Could not save order: ",userError:"Could not create user: ",userListError:"Could not load users: ",branchError:"Could not load branches",all:"All",currency:"OMR",incomeNote:"Revenue includes non-cancelled orders by order received date.",searchOrders:"Search order number, customer, phone or service",searchCustomers:"Search customer or phone",searchUsers:"Search user",editOrder:"Edit order",deleteOrder:"Delete order",confirmDeleteOrder:"Permanently delete this order?",orderUpdated:"Order updated successfully.",orderDeleted:"Order deleted.",deleteUser:"Delete user",confirmDeleteUser:"Permanently delete this user? This cannot be undone.",userDeleted:"User permanently deleted."}
-};
+  <div id="ordersPanel" class="card">
+    <h3 data-i18n="laundryOrders">طلبات المغسلة</h3>
+    <div class="actions no-print"><button class="light" onclick="loadOrders()" data-i18n="refreshOrders">تحديث الطلبات</button><input id="orderSearch" type="search" oninput="renderOrders()" data-ph="searchOrders" placeholder="ابحث برقم الطلب أو اسم العميل أو الهاتف أو الخدمة" style="max-width:430px"></div>
+    <div class="table-wrap"><table>
+      <thead><tr>
+        <th data-i18n="orderNo">رقم الطلب</th><th data-i18n="customer">العميل</th><th data-i18n="phone">الهاتف</th>
+        <th data-i18n="service">الخدمة</th><th data-i18n="amount">المبلغ</th><th data-i18n="status">الحالة</th><th data-i18n="actions">الإجراءات</th>
+      </tr></thead><tbody id="ordersBody"></tbody>
+    </table></div>
+    <p id="ordersMessage" class="small"></p>
+  </div>
 
-      <div class="grid" style="margin-top:12px">
+  <div id="addPanel" class="card hidden">
+    <h3 data-i18n="addOrderTitle">إضافة طلب جديد</h3>
+    <div id="ownerBranchArea" class="hidden"><label data-i18n="chooseBranch">اختر الفرع</label><select id="orderBranch"></select></div>
+    <input id="customerName" data-ph="customerName" placeholder="اسم العميل">
+    <input id="customerPhone" data-ph="phone" placeholder="رقم الهاتف">
+    <input id="serviceName" data-ph="service" placeholder="الخدمة">
+    <input id="quantity" type="number" min="1" value="1" data-ph="quantity" placeholder="الكمية">
+    <input id="unitPrice" type="number" min="0" step="0.001" data-ph="unitPrice" placeholder="سعر الوحدة">
+    <input id="discount" type="number" min="0" step="0.001" value="0" data-ph="discount" placeholder="الخصم">
+    <label data-i18n="deliveryDate">موعد التسليم</label><input id="dueDate" type="datetime-local">
+    <textarea id="notes" data-ph="notes" placeholder="ملاحظات"></textarea>
+    <div class="actions"><button style="flex:1" id="saveOrderButton" onclick="addOrder()" data-i18n="saveOrder">حفظ الطلب</button><button class="light hidden" id="cancelOrderEdit" onclick="cancelOrderEdit()" data-i18n="cancel">إلغاء التعديل</button></div><p id="addMessage" class="small"></p>
+  </div>
+
+  <div id="customersPanel" class="card hidden">
+    <h3 data-i18n="customers">العملاء</h3><div class="actions"><button class="light" onclick="loadCustomers()" data-i18n="showCustomers">عرض العملاء</button><input id="customerSearch" type="search" oninput="renderCustomers()" data-ph="searchCustomers" placeholder="ابحث عن عميل أو رقم هاتف" style="max-width:430px"></div>
+    <div id="customersList"></div>
+  </div>
+
+  <div id="expensesPanel" class="card hidden">
+    <h3 data-i18n="expenses">المصروفات</h3>
+    <div id="expenseForm">
+      <div id="expenseBranchArea"><label data-i18n="branch">الفرع</label><select id="expenseBranch"></select></div>
+      <input id="expenseDescription" data-ph="expenseDescription" placeholder="وصف المصروف">
+      <input id="expenseCategory" data-ph="expenseCategory" placeholder="التصنيف (مثال: كهرباء، مواد)">
+      <input id="expenseAmount" type="number" min="0.001" step="0.001" data-ph="expenseAmount" placeholder="المبلغ">
+      <label data-i18n="expenseDate">تاريخ المصروف</label><input id="expenseDate" type="date">
+      <textarea id="expenseNotes" data-ph="notes" placeholder="ملاحظات"></textarea>
+      <button onclick="saveExpense()" id="saveExpenseButton" data-i18n="saveExpense">حفظ المصروف</button>
+      <button class="light hidden" id="cancelExpenseEdit" onclick="cancelExpenseEdit()" data-i18n="cancel">إلغاء</button>
+      <p id="expenseMessage" class="small"></p>
+    </div>
+    <h4 data-i18n="expenseList">قائمة المصروفات</h4>
+    <button class="light no-print" onclick="loadExpenses()" data-i18n="refresh">تحديث</button>
+    <div class="table-wrap"><table><thead><tr>
+      <th data-i18n="date">التاريخ</th><th data-i18n="branch">الفرع</th><th data-i18n="description">الوصف</th>
+      <th data-i18n="category">التصنيف</th><th data-i18n="amount">المبلغ</th><th data-i18n="actions">الإجراءات</th>
+    </tr></thead><tbody id="expensesBody"></tbody></table></div>
+  </div>
+
+  <div id="reportsPanel" class="card hidden">
+    <div class="print-brand"><img id="printLogo" class="hidden" alt="Laundry logo"><h2 id="printLaundryName">نظام إدارة المغسلة</h2></div>
+    <h3 data-i18n="reports">التقارير</h3>
+    <div class="filters no-print">
+      <div><label data-i18n="period">الفترة</label><select id="reportPeriod" onchange="applyReportPeriod()">
+        <option value="today" data-i18n="today">اليوم</option><option value="week" data-i18n="thisWeek">هذا الأسبوع</option>
+        <option value="month" data-i18n="thisMonth">هذا الشهر</option><option value="year" data-i18n="thisYear">هذه السنة</option>
+        <option value="custom" data-i18n="custom">فترة مخصصة</option>
+      </select></div>
+      <div><label data-i18n="fromDate">من تاريخ</label><input type="date" id="reportFrom"></div>
+      <div><label data-i18n="toDate">إلى تاريخ</label><input type="date" id="reportTo"></div>
+      <div id="reportBranchWrap" class="hidden"><label data-i18n="branch">الفرع</label><select id="reportBranch"><option value="all" data-i18n="allBranches">كل الفروع</option></select></div>
+          <div class="grid" style="margin-top:12px">
       <div class="stats"><span data-i18n="revenue">الإيرادات</span><strong id="rRevenue">0.000</strong></div>
       <div class="stats"><span data-i18n="expensesTotal">المصروفات</span><strong id="rExpenses">0.000</strong></div>
       <div class="stats"><span data-i18n="netIncome">صافي الدخل</span><strong id="rNet">0.000</strong></div>
@@ -129,8 +211,7 @@ appTitle:"نظام إدارة المغسلة",settings:"إعدادات المغ�
 en:{
 appTitle:"Laundry Management System",settings:"Laundry settings",laundryName:"Laundry name",logo:"Laundry logo",saveSettings:"Save settings",removeLogo:"Remove logo",settingsSaved:"Laundry settings saved successfully.",logoRemoved:"Logo removed.",logoUpload:"Upload logo",subtitle:"Manage orders, branches and staff",loginTitle:"Sign in",email:"Email address",password:"Password",login:"Sign in",forgot:"Forgot password?",newPasswordTitle:"Set a new password",newPassword:"New password (at least 8 characters)",savePassword:"Save password",totalOrders:"Total orders",newOrders:"New orders",readyOrders:"Ready orders",orders:"Orders",newOrder:"New order",customers:"Customers",expenses:"Expenses",reports:"Reports",users:"User management",logout:"Log out",laundryOrders:"Laundry orders",refreshOrders:"Refresh orders",orderNo:"Order no.",customer:"Customer",phone:"Phone",service:"Service",amount:"Amount",status:"Status",addOrderTitle:"Add new order",chooseBranch:"Choose branch",customerName:"Customer name",quantity:"Quantity",unitPrice:"Unit price",discount:"Discount",deliveryDate:"Delivery date",notes:"Notes",saveOrder:"Save order",showCustomers:"Show customers",branch:"Branch",expenseDescription:"Expense description",expenseCategory:"Category (e.g. electricity, supplies)",expenseAmount:"Amount",expenseDate:"Expense date",saveExpense:"Save expense",cancel:"Cancel",expenseList:"Expense list",refresh:"Refresh",date:"Date",description:"Description",category:"Category",actions:"Actions",period:"Period",today:"Today",thisWeek:"This week",thisMonth:"This month",thisYear:"This year",custom:"Custom range",fromDate:"From date",toDate:"To date",allBranches:"All branches",showReport:"Show report",revenue:"Revenue",expensesTotal:"Expenses",netIncome:"Net income",ordersCount:"Order count",completed:"Completed/delivered",pending:"Not completed",orderDetails:"Order details",expenseDetails:"Expense details",print:"Print report",usersHelp:"Create staff and branch managers and assign permissions.",addUser:"Add new user",employeeName:"Employee name",passwordMin:"Password (at least 8 characters)",permissionType:"Role",staff:"Staff",branchManager:"Branch manager",createAccount:"Create user account",registeredUsers:"Registered users",allBranchesLabel:"All branches",owner:"Owner",active:"Active",inactive:"Disabled",enable:"Activate account",disable:"Disable account",new:"New",washing:"Washing",ironing:"Ironing",ready:"Ready",delivered:"Delivered",cancelled:"Cancelled",save:"Save",edit:"Edit",delete:"Delete",noData:"No data",loading:"Loading...",selectBranch:"Select branch",resetSent:"If the email is registered, a password recovery link has been sent.",resetError:"Could not send recovery link: ",passwordChanged:"Password updated successfully.",recoveryError:"Could not update password: ",enterEmail:"Enter your email first.",fillFields:"Please complete all fields.",created:"User created successfully",expenseSaved:"Expense saved.",expenseUpdated:"Expense updated.",expenseDeleted:"Expense deleted.",confirmDelete:"Delete this expense?",noPermission:"You are not authorized.",reportError:"Could not load report: ",range:"Range",statusError:"Could not update status: ",orderSaved:"Order saved successfully",orderError:"Could not save order: ",userError:"Could not create user: ",userListError:"Could not load users: ",branchError:"Could not load branches",all:"All",currency:"OMR",incomeNote:"Revenue includes non-cancelled orders by order received date.",searchOrders:"Search order number, customer, phone or service",searchCustomers:"Search customer or phone",searchUsers:"Search user",editOrder:"Edit order",deleteOrder:"Delete order",confirmDeleteOrder:"Permanently delete this order?",orderUpdated:"Order updated successfully.",orderDeleted:"Order deleted.",deleteUser:"Delete user",confirmDeleteUser:"Permanently delete this user? This cannot be undone.",userDeleted:"User permanently deleted."}
 };
-
-   if(!branchId){msg.textContent=t("selectBranch");return}
+     if(!branchId){msg.textContent=t("selectBranch");return}
  const payload={branch_id:branchId,customer_name:name,customer_phone:phone,service_name:service,quantity,unit_price:price,discount,total:Math.max(0,quantity*price-discount),status:"new",notes:document.getElementById("notes").value.trim(),due_at:document.getElementById("dueDate").value?document.getElementById("dueDate").value.slice(0,10):null,created_by:currentUser.id};
  const waWindow=editingOrderId?null:window.open("about:blank","_blank");
  let result;
