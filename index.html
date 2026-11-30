@@ -146,7 +146,9 @@ th{background:#edf2f7}.nav{display:grid;grid-template-columns:repeat(auto-fit,mi
       <div><label data-i18n="fromDate">من تاريخ</label><input type="date" id="reportFrom"></div>
       <div><label data-i18n="toDate">إلى تاريخ</label><input type="date" id="reportTo"></div>
       <div id="reportBranchWrap" class="hidden"><label data-i18n="branch">الفرع</label><select id="reportBranch"><option value="all" data-i18n="allBranches">كل الفروع</option></select></div>
-          <div class="grid" style="margin-top:12px">
+      <div><button class="light" onclick="loadReport()" data-i18n="showReport">عرض التقرير</button></div>
+    </div>
+    <div class="grid" style="margin-top:12px">
       <div class="stats"><span data-i18n="revenue">الإيرادات</span><strong id="rRevenue">0.000</strong></div>
       <div class="stats"><span data-i18n="expensesTotal">المصروفات</span><strong id="rExpenses">0.000</strong></div>
       <div class="stats"><span data-i18n="netIncome">صافي الدخل</span><strong id="rNet">0.000</strong></div>
@@ -196,7 +198,7 @@ th{background:#edf2f7}.nav{display:grid;grid-template-columns:repeat(auto-fit,mi
 </section>
 </div>
 
-<script>
+  <script>
 const SUPABASE_URL = "https://tnwjnsulimaafmpjaniq.supabase.co";
 const SUPABASE_KEY = "sb_publishable_FcTbrCwFtmPHnQV-2I5ijA_JJlBrdI4";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -211,7 +213,243 @@ appTitle:"نظام إدارة المغسلة",settings:"إعدادات المغ�
 en:{
 appTitle:"Laundry Management System",settings:"Laundry settings",laundryName:"Laundry name",logo:"Laundry logo",saveSettings:"Save settings",removeLogo:"Remove logo",settingsSaved:"Laundry settings saved successfully.",logoRemoved:"Logo removed.",logoUpload:"Upload logo",subtitle:"Manage orders, branches and staff",loginTitle:"Sign in",email:"Email address",password:"Password",login:"Sign in",forgot:"Forgot password?",newPasswordTitle:"Set a new password",newPassword:"New password (at least 8 characters)",savePassword:"Save password",totalOrders:"Total orders",newOrders:"New orders",readyOrders:"Ready orders",orders:"Orders",newOrder:"New order",customers:"Customers",expenses:"Expenses",reports:"Reports",users:"User management",logout:"Log out",laundryOrders:"Laundry orders",refreshOrders:"Refresh orders",orderNo:"Order no.",customer:"Customer",phone:"Phone",service:"Service",amount:"Amount",status:"Status",addOrderTitle:"Add new order",chooseBranch:"Choose branch",customerName:"Customer name",quantity:"Quantity",unitPrice:"Unit price",discount:"Discount",deliveryDate:"Delivery date",notes:"Notes",saveOrder:"Save order",showCustomers:"Show customers",branch:"Branch",expenseDescription:"Expense description",expenseCategory:"Category (e.g. electricity, supplies)",expenseAmount:"Amount",expenseDate:"Expense date",saveExpense:"Save expense",cancel:"Cancel",expenseList:"Expense list",refresh:"Refresh",date:"Date",description:"Description",category:"Category",actions:"Actions",period:"Period",today:"Today",thisWeek:"This week",thisMonth:"This month",thisYear:"This year",custom:"Custom range",fromDate:"From date",toDate:"To date",allBranches:"All branches",showReport:"Show report",revenue:"Revenue",expensesTotal:"Expenses",netIncome:"Net income",ordersCount:"Order count",completed:"Completed/delivered",pending:"Not completed",orderDetails:"Order details",expenseDetails:"Expense details",print:"Print report",usersHelp:"Create staff and branch managers and assign permissions.",addUser:"Add new user",employeeName:"Employee name",passwordMin:"Password (at least 8 characters)",permissionType:"Role",staff:"Staff",branchManager:"Branch manager",createAccount:"Create user account",registeredUsers:"Registered users",allBranchesLabel:"All branches",owner:"Owner",active:"Active",inactive:"Disabled",enable:"Activate account",disable:"Disable account",new:"New",washing:"Washing",ironing:"Ironing",ready:"Ready",delivered:"Delivered",cancelled:"Cancelled",save:"Save",edit:"Edit",delete:"Delete",noData:"No data",loading:"Loading...",selectBranch:"Select branch",resetSent:"If the email is registered, a password recovery link has been sent.",resetError:"Could not send recovery link: ",passwordChanged:"Password updated successfully.",recoveryError:"Could not update password: ",enterEmail:"Enter your email first.",fillFields:"Please complete all fields.",created:"User created successfully",expenseSaved:"Expense saved.",expenseUpdated:"Expense updated.",expenseDeleted:"Expense deleted.",confirmDelete:"Delete this expense?",noPermission:"You are not authorized.",reportError:"Could not load report: ",range:"Range",statusError:"Could not update status: ",orderSaved:"Order saved successfully",orderError:"Could not save order: ",userError:"Could not create user: ",userListError:"Could not load users: ",branchError:"Could not load branches",all:"All",currency:"OMR",incomeNote:"Revenue includes non-cancelled orders by order received date.",searchOrders:"Search order number, customer, phone or service",searchCustomers:"Search customer or phone",searchUsers:"Search user",editOrder:"Edit order",deleteOrder:"Delete order",confirmDeleteOrder:"Permanently delete this order?",orderUpdated:"Order updated successfully.",orderDeleted:"Order deleted.",deleteUser:"Delete user",confirmDeleteUser:"Permanently delete this user? This cannot be undone.",userDeleted:"User permanently deleted."}
 };
-     if(!branchId){msg.textContent=t("selectBranch");return}
+
+function t(k){return (I18N[language]&&I18N[language][k])||I18N.ar[k]||k}
+function setText(el,k){if(el)el.textContent=t(k)}
+function applyLanguage(){
+ document.documentElement.lang=language;document.documentElement.dir=language==="ar"?"rtl":"ltr";
+ document.querySelectorAll("[data-i18n]").forEach(el=>setText(el,el.dataset.i18n));
+ document.querySelectorAll("[data-ph]").forEach(el=>el.placeholder=t(el.dataset.ph));
+ document.getElementById("langButton").textContent=language==="ar"?"English":"العربية";
+ document.title=laundrySettings.laundry_name||t("appTitle");
+ const brandTitle=document.getElementById("headerLaundryName");if(brandTitle)brandTitle.textContent=laundrySettings.laundry_name||t("appTitle");
+ const printTitle=document.getElementById("printLaundryName");if(printTitle)printTitle.textContent=laundrySettings.laundry_name||t("appTitle");
+ const loginTitle=document.getElementById("loginLaundryName");if(loginTitle)loginTitle.textContent=laundrySettings.laundry_name||t("appTitle");
+ renderOrders();renderExpenses();
+}
+function toggleLanguage(){language=language==="ar"?"en":"ar";localStorage.setItem("laundry_language",language);applyLanguage()}
+
+async function loadLaundrySettings(){
+ const {data,error}=await db.from("laundry_settings").select("id,laundry_name,logo_url").eq("id",1).maybeSingle();
+ if(error){console.warn("Laundry settings:",error.message);applyLaundryBranding();return}
+ if(data)laundrySettings={laundry_name:data.laundry_name||t("appTitle"),logo_url:data.logo_url||null};
+ applyLaundryBranding();
+ const nameInput=document.getElementById("laundryNameInput");if(nameInput)nameInput.value=laundrySettings.laundry_name||"";
+ applySettingsPermissions();
+}
+function applySettingsPermissions(){
+ const owner=currentProfile?.role==="owner";
+ ["laundryNameInput","laundryLogoInput"].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=!owner});
+ document.querySelectorAll("#settingsPanel button").forEach(btn=>btn.classList.toggle("hidden",!owner));
+}
+function applyLaundryBranding(){
+ const name=laundrySettings.laundry_name||t("appTitle");
+ const title=document.getElementById("headerLaundryName");if(title)title.textContent=name;
+ const printTitle=document.getElementById("printLaundryName");if(printTitle)printTitle.textContent=name;
+ document.title=name;
+ const headerLogo=document.getElementById("headerLogo"),loginLogo=document.getElementById("loginLogo"),printLogo=document.getElementById("printLogo"),preview=document.getElementById("settingsLogoPreview");
+ [headerLogo,loginLogo,printLogo,preview].forEach(img=>{if(!img)return;if(laundrySettings.logo_url){img.src=laundrySettings.logo_url;img.classList.remove("hidden")}else{img.removeAttribute("src");img.classList.add("hidden")}});
+ const loginTitle=document.getElementById("loginLaundryName");if(loginTitle)loginTitle.textContent=name;
+}
+async function saveLaundrySettings(){
+ if(currentProfile?.role!=="owner"){message("settingsMessage",t("noPermission"));return}
+ const name=document.getElementById("laundryNameInput").value.trim();
+ if(!name){message("settingsMessage",t("fillFields"));return}
+ const file=document.getElementById("laundryLogoInput").files[0];
+ if(file){
+  if(!file.type.startsWith("image/")){message("settingsMessage",t("logoUpload")+": image file required");return}
+  if(file.size>5*1024*1024){message("settingsMessage","Maximum logo size is 5 MB.");return}
+  const ext=(file.name.split(".").pop()||"png").toLowerCase().replace(/[^a-z0-9]/g,"")||"png";
+  const path="branding/logo."+ext;
+  const {error:uploadError}=await db.storage.from("laundry-assets").upload(path,file,{upsert:true,contentType:file.type,cacheControl:"3600"});
+  if(uploadError){message("settingsMessage",t("logoUpload")+": "+uploadError.message);return}
+  const {data:urlData}=db.storage.from("laundry-assets").getPublicUrl(path);
+  laundrySettings.logo_url=urlData.publicUrl+"?v="+Date.now();
+ }
+ const {error}=await db.from("laundry_settings").upsert({id:1,laundry_name:name,logo_url:laundrySettings.logo_url},{onConflict:"id"});
+ if(error){message("settingsMessage",t("reportError")+error.message);return}
+ laundrySettings.laundry_name=name;applyLaundryBranding();message("settingsMessage",t("settingsSaved"));
+ document.getElementById("laundryLogoInput").value="";
+}
+async function removeLaundryLogo(){
+ if(currentProfile?.role!=="owner"){message("settingsMessage",t("noPermission"));return}
+ const {error}=await db.from("laundry_settings").update({logo_url:null}).eq("id",1);
+ if(error){message("settingsMessage",t("reportError")+error.message);return}
+ laundrySettings.logo_url=null;applyLaundryBranding();document.getElementById("laundryLogoInput").value="";message("settingsMessage",t("logoRemoved"));
+}
+
+document.addEventListener("change",e=>{if(e.target?.id==="laundryLogoInput"){const f=e.target.files?.[0],img=document.getElementById("settingsLogoPreview");if(f&&f.type.startsWith("image/")){img.src=URL.createObjectURL(f);img.classList.remove("hidden")}}});
+
+function todayISO(){const d=new Date();return localDate(d)}
+function localDate(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function money(v){return Number(v||0).toFixed(3)+" "+t("currency")}
+function message(id,txt){document.getElementById(id).textContent=txt}
+
+async function login(){
+ const email=document.getElementById("email").value.trim(),password=document.getElementById("password").value;
+ if(!email||!password){message("loginMessage",t("fillFields"));return}
+ message("loginMessage",t("loading"));
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){message("loginMessage",error.message);return}
+ currentUser=data.user;await loadProfile();
+}
+async function sendPasswordReset(){
+ const email=document.getElementById("email").value.trim();
+ if(!email){message("loginMessage",t("enterEmail"));return}
+ const redirectTo=location.origin+location.pathname;
+ const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo});
+ message("loginMessage",error?t("resetError")+error.message:t("resetSent"));
+}
+async function saveNewPassword(){
+ const password=document.getElementById("recoveryPassword").value;
+ if(password.length<8){message("recoveryMessage",t("passwordMin"));return}
+ const {error}=await db.auth.updateUser({password});
+ message("recoveryMessage",error?t("recoveryError")+error.message:t("passwordChanged"));
+ if(!error){setTimeout(()=>location.reload(),1200)}
+}
+async function loadProfile(){
+ const {data,error}=await db.from("profiles").select("full_name,role,branch_id,is_active").eq("id",currentUser.id).single();
+ if(error||!data){message("loginMessage","لم يتم العثور على ملف المستخدم في profiles: "+(error?.message||""));await db.auth.signOut();return}
+ if(!data.is_active){message("loginMessage","هذا الحساب غير نشط. يرجى مراجعة المالك.");await db.auth.signOut();return}
+ currentProfile=data;
+ await loadLaundrySettings();
+ document.getElementById("settingsNav").classList.remove("hidden");
+ document.getElementById("loginSection").classList.add("hidden");document.getElementById("appSection").classList.remove("hidden");
+ document.getElementById("userInfo").textContent=(data.full_name||"User")+" - "+data.role;
+ if(data.role==="owner"){
+  document.getElementById("usersNav").classList.remove("hidden");
+  document.getElementById("expensesNav").classList.remove("hidden");
+  document.getElementById("reportBranchWrap").classList.remove("hidden");
+  await loadBranchesForUsers();await loadBranchesForOrders();await loadExpenseBranches();await loadReportBranches();
+ }
+ if(data.role==="branch_manager"){
+  document.getElementById("expensesNav").classList.remove("hidden");
+  document.getElementById("expenseBranchArea").classList.add("hidden");
+  await loadExpenseBranches();
+ }
+ await loadOrders();
+ if(data.role==="owner"||data.role==="branch_manager")await loadExpenses();
+ applyReportPeriod();await loadReport();
+}
+function showPanel(id){
+ ["ordersPanel","addPanel","customersPanel","expensesPanel","reportsPanel","usersPanel","settingsPanel"].forEach(p=>document.getElementById(p).classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ if(id==="expensesPanel")loadExpenses();
+ if(id==="reportsPanel")loadReport();
+}
+async function openSettings(){if(!currentProfile)return;showPanel("settingsPanel");await loadLaundrySettings();applySettingsPermissions()}
+async function fillBranchSelect(selectId,includeAll=false){
+ const select=document.getElementById(selectId);if(!select)return;
+ const {data,error}=await db.from("branches").select("id,name").eq("is_active",true).order("name");
+ if(error){select.innerHTML='<option value="">'+t("branchError")+'</option>';return}
+ branchesCache=data||[];
+ if(includeAll)select.innerHTML='<option value="all">'+t("allBranches")+'</option>';else select.innerHTML="";
+ (data||[]).forEach(b=>{const o=document.createElement("option");o.value=b.id;o.textContent=b.name;select.appendChild(o)});
+ if(!includeAll&&currentProfile?.role==="branch_manager")select.value=currentProfile.branch_id;
+}
+async function loadBranchesForUsers(){await fillBranchSelect("newBranch");}
+async function loadBranchesForOrders(){document.getElementById("ownerBranchArea").classList.remove("hidden");await fillBranchSelect("orderBranch");}
+async function loadExpenseBranches(){if(currentProfile.role==="owner")await fillBranchSelect("expenseBranch");else{const s=document.getElementById("expenseBranch");s.innerHTML="";const o=document.createElement("option");o.value=currentProfile.branch_id;o.textContent=t("branchManager");s.appendChild(o)}}
+async function loadReportBranches(){await fillBranchSelect("reportBranch",true)}
+async function openUsers(){if(currentProfile?.role!=="owner"){alert(t("noPermission"));return}showPanel("usersPanel");await loadBranchesForUsers();await loadUsersList()}
+
+async function createEmployee(){
+ const messageEl=document.getElementById("userMessage");
+ if(currentProfile?.role!=="owner"){messageEl.textContent=t("noPermission");return}
+ const full_name=document.getElementById("newFullName").value.trim(),email=document.getElementById("newEmail").value.trim(),password=document.getElementById("newPassword").value,role=document.getElementById("newRole").value,branch_id=document.getElementById("newBranch").value;
+ if(!full_name||!email||!password||!branch_id){messageEl.textContent=t("fillFields");return}
+ if(password.length<8){messageEl.textContent=t("passwordMin");return}
+ const button=document.querySelector("#usersPanel button[onclick='createEmployee()']");button.disabled=true;messageEl.textContent=t("loading");
+ try{
+  const {data,error}=await db.functions.invoke("create-user-v2",{body:{full_name,email,password,role,branch_id}});
+  if(error){let extra="";try{extra=await error.context?.text?.()}catch(e){}messageEl.textContent=t("userError")+(extra||error.message);return}
+  if(data?.error){messageEl.textContent=data.error;return}
+  messageEl.textContent=t("created");["newFullName","newEmail","newPassword"].forEach(id=>document.getElementById(id).value="");await loadUsersList();
+ }catch(e){messageEl.textContent=t("userError")+e.message}finally{button.disabled=false}
+}
+async function loadUsersList(){
+ const list=document.getElementById("usersList");if(currentProfile?.role!=="owner"){list.textContent=t("noPermission");return}
+ list.textContent=t("loading");
+ const {data,error}=await db.from("profiles").select("id,full_name,role,is_active,branch_id,created_at").order("created_at",{ascending:false});
+ if(error){list.textContent=t("userListError")+error.message;return}
+ const {data:branches}=await db.from("branches").select("id,name");const names={};(branches||[]).forEach(b=>names[b.id]=b.name);
+ list.innerHTML="";
+ if(!data?.length){list.textContent=t("noData");return}
+ data.forEach(u=>{
+  const item=document.createElement("div");item.className="user-item";const name=document.createElement("strong");name.textContent=u.full_name||"";
+  const role=document.createElement("p");role.textContent=u.role==="owner"?t("owner"):u.role==="branch_manager"?t("branchManager"):t("staff");
+  const branch=document.createElement("p");branch.textContent=t("branch")+": "+(u.role==="owner"?t("allBranchesLabel"):(names[u.branch_id]||"—"));
+  const status=document.createElement("span");status.className=u.is_active?"badge":"badge off";status.textContent=u.is_active?t("active"):t("inactive");
+  item.append(name,role,branch,status);
+  if(u.role!=="owner"){const actions=document.createElement("div");actions.className="actions";const btn=document.createElement("button");btn.className=u.is_active?"danger":"light";btn.textContent=u.is_active?t("disable"):t("enable");btn.onclick=()=>toggleUser(u.id,!u.is_active);const del=document.createElement("button");del.className="danger";del.textContent=t("deleteUser");del.onclick=()=>deleteUserAccount(u.id);actions.append(btn,del);item.appendChild(actions)}
+  list.appendChild(item);
+ });
+ filterUsersList();
+}
+function filterUsersList(){const term=(document.getElementById("usersSearch")?.value||"").trim().toLowerCase();document.querySelectorAll("#usersList .user-item").forEach(item=>item.classList.toggle("hidden",!item.textContent.toLowerCase().includes(term)))}
+async function deleteUserAccount(id){
+ if(currentProfile?.role!=="owner"){alert(t("noPermission"));return}
+ if(!confirm(t("confirmDeleteUser")))return;
+ try{const {data,error}=await db.functions.invoke("delete-user-v2",{body:{user_id:id}});if(error){let extra="";try{extra=await error.context?.text?.()}catch(e){}alert(t("userError")+(extra||error.message));return}if(data?.error){alert(data.error);return}alert(t("userDeleted"));await loadUsersList()}
+ catch(e){alert(t("userError")+e.message)}
+}
+async function toggleUser(id,active){
+ if(currentProfile?.role!=="owner")return;
+ if(!confirm(active?t("enable")+"?":t("disable")+"?"))return;
+ const {error}=await db.from("profiles").update({is_active:active}).eq("id",id).neq("role","owner");
+ if(error){alert(error.message);return}await loadUsersList();
+}
+
+   async function loadOrders(){
+ if(!currentProfile)return;
+ let q=db.from("orders").select("*").order("received_at",{ascending:false});
+ if(currentProfile.role!=="owner")q=q.eq("branch_id",currentProfile.branch_id);
+ const {data,error}=await q;
+ if(error){message("ordersMessage",error.message);return}
+ ordersCache=data||[];renderOrders();
+}
+function statusLabel(s){return t(s||"new")}
+function renderOrders(){
+ const body=document.getElementById("ordersBody");if(!body)return;body.innerHTML="";
+ const term=(document.getElementById("orderSearch")?.value||"").trim().toLowerCase();
+ const shown=ordersCache.filter(o=>[o.order_number,o.customer_name,o.customer_phone,o.service_name,o.status].some(v=>String(v??"").toLowerCase().includes(term)));
+ shown.forEach(o=>{
+  const tr=document.createElement("tr");
+  [o.order_number,o.customer_name,o.customer_phone,o.service_name,money(o.total)].forEach(v=>{const td=document.createElement("td");td.textContent=v??"";tr.appendChild(td)});
+  const statusTd=document.createElement("td"),sel=document.createElement("select");
+  ["new","washing","ironing","ready","delivered","cancelled"].forEach(st=>{const op=document.createElement("option");op.value=st;op.textContent=statusLabel(st);op.selected=o.status===st;sel.appendChild(op)});
+  sel.onchange=()=>updateStatus(o.id,sel.value);statusTd.appendChild(sel);tr.appendChild(statusTd);
+  const actionTd=document.createElement("td"),wrap=document.createElement("div");wrap.className="actions";
+  const edit=document.createElement("button");edit.className="light";edit.textContent=t("edit");edit.onclick=()=>editOrder(o.id);
+  const del=document.createElement("button");del.className="danger";del.textContent=t("delete");del.onclick=()=>deleteOrder(o.id);
+  const wa=document.createElement("button");wa.textContent="WhatsApp";wa.onclick=()=>sendOrderWhatsApp(o);
+  wrap.append(edit,del,wa);actionTd.appendChild(wrap);tr.appendChild(actionTd);body.appendChild(tr);
+ });
+ if(!shown.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=7;td.textContent=t("noData");tr.appendChild(td);body.appendChild(tr)}
+ document.getElementById("totalOrders").textContent=ordersCache.length;
+ document.getElementById("newOrders").textContent=ordersCache.filter(o=>o.status==="new").length;
+ document.getElementById("readyOrders").textContent=ordersCache.filter(o=>o.status==="ready").length;
+}
+function editOrder(id){
+ const o=ordersCache.find(x=>String(x.id)===String(id));if(!o)return;editingOrderId=id;
+ document.getElementById("customerName").value=o.customer_name||"";document.getElementById("customerPhone").value=o.customer_phone||"";document.getElementById("serviceName").value=o.service_name||"";
+ document.getElementById("quantity").value=o.quantity||1;document.getElementById("unitPrice").value=o.unit_price||0;document.getElementById("discount").value=o.discount||0;
+ document.getElementById("notes").value=o.notes||"";document.getElementById("dueDate").value=o.due_at?(String(o.due_at).slice(0,10)+"T00:00"):"";
+ if(currentProfile.role==="owner")document.getElementById("orderBranch").value=o.branch_id;
+ document.getElementById("saveOrderButton").textContent=t("save");document.getElementById("cancelOrderEdit").classList.remove("hidden");showPanel("addPanel");
+}
+function cancelOrderEdit(){editingOrderId=null;["customerName","customerPhone","serviceName","unitPrice","notes","dueDate"].forEach(id=>document.getElementById(id).value="");document.getElementById("quantity").value=1;document.getElementById("discount").value=0;document.getElementById("saveOrderButton").textContent=t("saveOrder");document.getElementById("cancelOrderEdit").classList.add("hidden")}
+async function deleteOrder(id){if(!confirm(t("confirmDeleteOrder")))return;const {error}=await db.from("orders").delete().eq("id",id);if(error){alert(t("orderError")+error.message);return}message("ordersMessage",t("orderDeleted"));await loadOrders();await loadReport()}
+function whatsappPhone(raw){let n=String(raw||"").replace(/[^0-9]/g,"");if(n.startsWith("00"))n=n.slice(2);if(n.startsWith("0"))n="968"+n.slice(1);else if(n.length===8)n="968"+n;return n}
+function orderInvoiceText(o){return `${laundrySettings.laundry_name||t("appTitle")}\nفاتورة استلام\nرقم الطلب: ${o.order_number}\nالعميل: ${o.customer_name}\nالخدمة: ${o.service_name}\nالكمية: ${o.quantity}\nسعر الوحدة: ${money(o.unit_price)}\nالخصم: ${money(o.discount)}\nالإجمالي: ${money(o.total)}\nموعد التسليم: ${o.due_at||"غير محدد"}\nشكراً لثقتكم بنا.`}
+function sendOrderWhatsApp(o){const phone=whatsappPhone(o.customer_phone);if(!phone){alert("رقم الهاتف غير صالح");return}window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(orderInvoiceText(o)),"_blank","noopener")}
+
+async function addOrder(){
+ const msg=document.getElementById("addMessage");if(!currentProfile){msg.textContent=t("noPermission");return}
+ const name=document.getElementById("customerName").value.trim(),phone=document.getElementById("customerPhone").value.trim(),service=document.getElementById("serviceName").value.trim(),quantity=Number(document.getElementById("quantity").value),price=Number(document.getElementById("unitPrice").value),discount=Number(document.getElementById("discount").value||0);
+ if(!name||!phone||!service||quantity<1||price<0||discount<0){msg.textContent=t("fillFields");return}
+ const branchId=currentProfile.role==="owner"?document.getElementById("orderBranch").value:currentProfile.branch_id;
+ if(!branchId){msg.textContent=t("selectBranch");return}
  const payload={branch_id:branchId,customer_name:name,customer_phone:phone,service_name:service,quantity,unit_price:price,discount,total:Math.max(0,quantity*price-discount),status:"new",notes:document.getElementById("notes").value.trim(),due_at:document.getElementById("dueDate").value?document.getElementById("dueDate").value.slice(0,10):null,created_by:currentUser.id};
  const waWindow=editingOrderId?null:window.open("about:blank","_blank");
  let result;
@@ -219,7 +457,6 @@ appTitle:"Laundry Management System",settings:"Laundry settings",laundryName:"La
  else result=await db.from("orders").insert(payload).select("*").single();
  if(result.error){if(waWindow)waWindow.close();msg.textContent=t("orderError")+result.error.message;return}
  const saved=result.data;
- // Keep the customer directory populated without creating duplicate phone entries per branch.
  try{
   const {data:existingCustomer}=await db.from("customers").select("id").eq("branch_id",branchId).eq("phone",phone).maybeSingle();
   if(existingCustomer?.id)await db.from("customers").update({full_name:name}).eq("id",existingCustomer.id);
@@ -353,4 +590,4 @@ applyLanguage();
 loadLaundrySettings();
 </script>
 </body>
-</html>
+</html> 
