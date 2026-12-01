@@ -1,15 +1,18 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>نظام إدارة المغسلة</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:linear-gradient(180deg,#edf4f7 0,#f6f8fb 260px);color:#243449;font-family:Arial,sans-serif}
-header{background:linear-gradient(120deg,#102b46,#176b70);color:white;padding:22px 18px;text-align:center;box-shadow:0 5px 20px #102b4626}
+body{margin:0;background:#f2f5f8;color:#253247;font-family:Arial,sans-serif}
+header{background:#142d4e;color:white;padding:18px;text-align:center}
 header h2{margin:0 0 7px}
 .brand-row{display:flex;align-items:center;justify-content:center;gap:12px;min-height:54px}
 .brand-logo{width:54px;height:54px;object-fit:contain;border-radius:9px;background:#fff;padding:3px}
@@ -18,17 +21,15 @@ header h2{margin:0 0 7px}
 .print-brand h2{margin:7px 0}
 @media print{.print-brand{display:block!important}}
 .container{max-width:1150px;margin:20px auto;padding:12px}
-.card{background:white;border:1px solid #e7edf2;border-radius:16px;padding:19px;margin-bottom:16px;box-shadow:0 8px 26px #183b6110}
-input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d7e1e8;border-radius:9px;font-size:15px;background:white;color:#253247;outline:none}
-input:focus,select:focus,textarea:focus{border-color:#16867e;box-shadow:0 0 0 3px #16867e18}
-button{border:0;border-radius:9px;padding:11px 14px;background:#137b74;color:white;font-weight:bold;cursor:pointer;margin:4px 0;transition:transform .15s,filter .15s}
-button:hover{filter:brightness(1.05)}
+.card{background:white;border-radius:13px;padding:17px;margin-bottom:15px;box-shadow:0 3px 12px #0001}
+input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #dce2e9;border-radius:8px;font-size:15px;background:white;color:#253247}
+button{border:0;border-radius:8px;padding:11px 14px;background:#147d75;color:white;font-weight:bold;cursor:pointer;margin:4px 0}
 button.secondary{background:#29415f}
 button.danger{background:#b83d48}
 button.light{background:#e8f1f0;color:#147d75}
 button:disabled{opacity:.5;cursor:not-allowed}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}
-.stats{background:linear-gradient(145deg,#edf8f6,#f5f9fc);border:1px solid #e1efed;padding:17px;border-radius:13px;text-align:center}
+.stats{background:#eaf5f3;padding:14px;border-radius:10px;text-align:center}
 .stats strong{display:block;font-size:23px;color:#147d75;margin-top:8px}
 .hidden{display:none!important}
 .small{font-size:13px;color:#697586}
@@ -38,8 +39,7 @@ table{width:100%;border-collapse:collapse;min-width:680px}
 th,td{padding:10px;border-bottom:1px solid #e9edf1;text-align:start;vertical-align:top}
 th{background:#edf2f7}
 .nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px}
-.nav button{width:100%;min-height:44px}
-.nav button:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.nav button{width:100%}
 .user-item{border:1px solid #e4e8ed;border-radius:9px;padding:12px;margin:9px 0}
 .user-item p{margin:7px 0}
 .badge{display:inline-block;padding:5px 9px;background:#eaf5f3;color:#147d75;border-radius:20px;font-size:12px}
@@ -47,799 +47,649 @@ th{background:#edf2f7}
 .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;align-items:end}
 .actions{display:flex;gap:6px;flex-wrap:wrap}
 .muted{color:#697586}
-@media(max-width:600px){.container{padding:8px}.card{padding:13px}}
+@media(max-width:600px){
+ .container{padding:8px}
+ .card{padding:13px}
+}
 @media print{
-header,.nav,.no-print,button{display:none!important}
-body{background:#fff}
-.container{max-width:none;margin:0;padding:0}
-.card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}
-.table-wrap{overflow:visible}
-table{min-width:0;font-size:11px}
-th,td{padding:6px}
+ header,.nav,.no-print,button{display:none!important}
+ body{background:#fff}
+ .container{max-width:none;margin:0;padding:0}
+ .card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}
+ .table-wrap{overflow:visible}
+ table{min-width:0;font-size:11px}
+ th,td{padding:6px}
 }
 </style>
 </head>
+
 <body>
+
 <header>
-  <div class="actions" style="justify-content:flex-end;max-width:1150px;margin:auto">
-    <button class="secondary no-print" id="langButton" onclick="toggleLanguage()">English</button>
-  </div>
-  <div class="brand-row">
-    <img id="headerLogo" class="brand-logo hidden" alt="Laundry logo">
-    <h2 id="headerLaundryName" data-i18n="appTitle">نظام إدارة المغسلة</h2>
-  </div>
-  <div id="userInfo" data-i18n="subtitle">إدارة الطلبات والفروع والموظفين</div>
+ <div class="actions" style="justify-content:flex-end;max-width:1150px;margin:auto">
+  <button class="secondary no-print" id="langButton" onclick="toggleLanguage()">English</button>
+ </div>
+
+ <div class="brand-row">
+  <img id="headerLogo" class="brand-logo hidden" alt="Laundry logo">
+  <h2 id="headerLaundryName" data-i18n="appTitle">نظام إدارة المغسلة</h2>
+ </div>
+
+ <div id="userInfo" data-i18n="subtitle">إدارة الطلبات والفروع والموظفين</div>
 </header>
 
 <div class="container">
+
 <section id="loginSection" class="card">
-  <div class="brand-row login-brand">
-    <img id="loginLogo" class="brand-logo hidden" alt="Laundry logo">
-    <h2 id="loginLaundryName">نظام إدارة المغسلة</h2>
-  </div>
-  <h3 data-i18n="loginTitle">تسجيل الدخول</h3>
-  <input id="email" type="email" data-ph="email" placeholder="البريد الإلكتروني" autocomplete="username">
-  <input id="password" type="password" data-ph="password" placeholder="كلمة المرور" autocomplete="current-password">
-  <button style="width:100%" onclick="login()" data-i18n="login">تسجيل الدخول</button>
-  <button class="light" style="width:100%" onclick="sendPasswordReset()" data-i18n="forgot">نسيت كلمة المرور؟</button>
-  <p id="loginMessage" class="small"></p>
+ <div class="brand-row login-brand">
+  <img id="loginLogo" class="brand-logo hidden" alt="Laundry logo">
+  <h2 id="loginLaundryName">نظام إدارة المغسلة</h2>
+ </div>
+
+ <h3 data-i18n="loginTitle">تسجيل الدخول</h3>
+
+ <input id="email" type="email" data-ph="email"
+ placeholder="البريد الإلكتروني" autocomplete="username">
+
+ <input id="password" type="password" data-ph="password"
+ placeholder="كلمة المرور" autocomplete="current-password">
+
+ <button style="width:100%" onclick="login()" data-i18n="login">
+ تسجيل الدخول
+ </button>
+
+ <button class="light" style="width:100%" onclick="sendPasswordReset()" data-i18n="forgot">
+ نسيت كلمة المرور؟
+ </button>
+
+ <p id="loginMessage" class="small"></p>
 </section>
 
 <section id="recoverySection" class="card hidden">
-  <h3 data-i18n="newPasswordTitle">تعيين كلمة مرور جديدة</h3>
-  <input id="recoveryPassword" type="password" data-ph="newPassword" placeholder="كلمة المرور الجديدة (8 أحرف على الأقل)">
-  <button onclick="saveNewPassword()" data-i18n="savePassword">حفظ كلمة المرور</button>
-  <p id="recoveryMessage" class="small"></p>
+ <h3 data-i18n="newPasswordTitle">تعيين كلمة مرور جديدة</h3>
+
+ <input id="recoveryPassword" type="password" data-ph="newPassword"
+ placeholder="كلمة المرور الجديدة (8 أحرف على الأقل)">
+
+ <button onclick="saveNewPassword()" data-i18n="savePassword">
+ حفظ كلمة المرور
+ </button>
+
+ <p id="recoveryMessage" class="small"></p>
 </section>
 
 <section id="appSection" class="hidden">
-  <div class="card">
-    <div class="grid">
-      <div class="stats">
-        <span data-i18n="totalOrders">إجمالي الطلبات</span>
-        <strong id="totalOrders">0</strong>
-      </div>
-      <div class="stats">
-        <span data-i18n="newOrders">طلبات جديدة</span>
-        <strong id="newOrders">0</strong>
-      </div>
-      <div class="stats">
-        <span data-i18n="readyOrders">طلبات جاهزة</span>
-        <strong id="readyOrders">0</strong>
-      </div>
-    </div>
+
+ <div class="card">
+  <div class="grid">
+   <div class="stats">
+    <span data-i18n="totalOrders">إجمالي الطلبات</span>
+    <strong id="totalOrders">0</strong>
+   </div>
+
+   <div class="stats">
+    <span data-i18n="newOrders">طلبات جديدة</span>
+    <strong id="newOrders">0</strong>
+   </div>
+
+   <div class="stats">
+    <span data-i18n="readyOrders">طلبات جاهزة</span>
+    <strong id="readyOrders">0</strong>
+   </div>
+  </div>
+ </div>
+
+ <div class="card">
+  <div class="nav">
+   <button onclick="showPanel('ordersPanel')" data-i18n="orders">الطلبات</button>
+   <button onclick="showPanel('addPanel')" data-i18n="newOrder">طلب جديد</button>
+   <button onclick="showPanel('customersPanel')" data-i18n="customers">العملاء</button>
+
+   <button onclick="showPanel('expensesPanel')" id="expensesNav"
+   class="hidden" data-i18n="expenses">المصروفات</button>
+
+   <button onclick="showPanel('reportsPanel');loadReport()" data-i18n="reports">
+   التقارير
+   </button>
+
+   <button id="usersNav" class="hidden" onclick="openUsers()" data-i18n="users">
+   إدارة المستخدمين
+   </button>
+
+   <button id="servicesNav" class="hidden" onclick="openServices()" data-i18n="services">
+   الخدمات والأسعار
+   </button>
+
+   <button id="settingsNav" class="hidden" onclick="openSettings()" data-i18n="settings">
+   إعدادات المغسلة
+   </button>
+
+   <button class="secondary" onclick="logout()" data-i18n="logout">خروج</button>
+  </div>
+ </div>
+
+ <div id="ordersPanel" class="card">
+  <h3 data-i18n="laundryOrders">طلبات المغسلة</h3>
+
+  <div class="actions no-print">
+   <button class="light" onclick="loadOrders()" data-i18n="refreshOrders">
+   تحديث الطلبات
+   </button>
+
+   <input id="orderSearch" type="search" oninput="renderOrders()"
+   data-ph="searchOrders"
+   placeholder="ابحث برقم الطلب أو اسم العميل أو الهاتف أو الخدمة"
+   style="max-width:430px">
   </div>
 
-  <div class="card">
-    <div class="nav">
-      <button onclick="showPanel('ordersPanel')" data-i18n="orders">الطلبات</button>
-      <button onclick="showPanel('addPanel')" data-i18n="newOrder">طلب جديد</button>
-      <button onclick="showPanel('customersPanel')" data-i18n="customers">العملاء</button>
-      <button onclick="showPanel('expensesPanel')" id="expensesNav" class="hidden" data-i18n="expenses">المصروفات</button>
-      <button onclick="showPanel('reportsPanel');loadReport()" data-i18n="reports">التقارير</button>
-      <button id="usersNav" class="hidden" onclick="openUsers()" data-i18n="users">إدارة المستخدمين</button>
-      <button id="servicesNav" class="hidden" onclick="openServices()" data-i18n="services">الخدمات والأسعار</button>
-      <button id="settingsNav" class="hidden" onclick="openSettings()" data-i18n="settings">إعدادات المغسلة</button>
-      <button class="secondary" onclick="logout()" data-i18n="logout">خروج</button>
-    </div>
+  <div class="table-wrap">
+   <table>
+    <thead>
+     <tr>
+      <th data-i18n="orderNo">رقم الطلب</th>
+      <th data-i18n="customer">العميل</th>
+      <th data-i18n="phone">الهاتف</th>
+      <th data-i18n="service">الخدمة</th>
+      <th data-i18n="amount">المبلغ</th>
+      <th data-i18n="status">الحالة</th>
+      <th data-i18n="actions">الإجراءات</th>
+     </tr>
+    </thead>
+    <tbody id="ordersBody"></tbody>
+   </table>
   </div>
 
-  <div id="ordersPanel" class="card">
-    <h3 data-i18n="laundryOrders">طلبات المغسلة</h3>
-    <div class="actions no-print">
-      <button class="light" onclick="loadOrders()" data-i18n="refreshOrders">تحديث الطلبات</button>
-      <input id="orderSearch" type="search" oninput="renderOrders()" data-ph="searchOrders" placeholder="ابحث برقم الطلب أو اسم العميل أو الهاتف أو الخدمة" style="max-width:430px">
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th data-i18n="orderNo">رقم الطلب</th>
-            <th data-i18n="customer">العميل</th>
-            <th data-i18n="phone">الهاتف</th>
-            <th data-i18n="service">الخدمة</th>
-            <th data-i18n="amount">المبلغ</th>
-            <th data-i18n="status">الحالة</th>
-            <th data-i18n="actions">الإجراءات</th>
-          </tr>
-        </thead>
-        <tbody id="ordersBody"></tbody>
-      </table>
-    </div>
-    <p id="ordersMessage" class="small"></p>
+  <p id="ordersMessage" class="small"></p>
+ </div>
+
+ <div id="addPanel" class="card hidden">
+  <h3 data-i18n="addOrderTitle">إضافة طلب جديد</h3>
+
+  <div id="ownerBranchArea" class="hidden">
+   <label data-i18n="chooseBranch">اختر الفرع</label>
+   <select id="orderBranch"></select>
   </div>
 
-  <div id="addPanel" class="card hidden">
-    <h3 data-i18n="addOrderTitle">إضافة طلب جديد</h3>
-    <div id="ownerBranchArea" class="hidden">
-      <label data-i18n="chooseBranch">اختر الفرع</label>
-      <select id="orderBranch"></select>
-    </div>
-    <input id="customerName" data-ph="customerName" placeholder="اسم العميل">
-    <input id="customerPhone" data-ph="phone" placeholder="رقم الهاتف">
-    <input id="serviceName" list="servicesDatalist" data-ph="service" placeholder="الخدمة" autocomplete="off">
-    <datalist id="servicesDatalist"></datalist>
-    <input id="quantity" type="number" min="1" value="1" data-ph="quantity" placeholder="الكمية">
-    <input id="unitPrice" type="number" min="0" step="0.001" data-ph="unitPrice" placeholder="سعر الوحدة">
-    <input id="discount" type="number" min="0" step="0.001" value="0" data-ph="discount" placeholder="الخصم">
-    <label data-i18n="deliveryDate">موعد التسليم</label>
-    <input id="dueDate" type="date">
-    <textarea id="notes" data-ph="notes" placeholder="ملاحظات"></textarea>
-    <div class="actions">
-      <button style="flex:1" id="saveOrderButton" onclick="addOrder()" data-i18n="saveOrder">حفظ الطلب</button>
-      <button class="light hidden" id="cancelOrderEdit" onclick="cancelOrderEdit()" data-i18n="cancel">إلغاء التعديل</button>
-    </div>
-    <p id="addMessage" class="small"></p>
+  <input id="customerName" data-ph="customerName" placeholder="اسم العميل">
+  <input id="customerPhone" data-ph="phone" placeholder="رقم الهاتف">
+
+  <input id="serviceName" list="servicesDatalist"
+  data-ph="service" placeholder="الخدمة">
+  <datalist id="servicesDatalist"></datalist>
+
+  <input id="quantity" type="number" min="1" value="1"
+  data-ph="quantity" placeholder="الكمية">
+
+  <input id="unitPrice" type="number" min="0" step="0.001"
+  data-ph="unitPrice" placeholder="سعر الوحدة">
+
+  <input id="discount" type="number" min="0" step="0.001"
+  value="0" data-ph="discount" placeholder="الخصم">
+
+  <label data-i18n="deliveryDate">موعد التسليم</label>
+  <input id="dueDate" type="datetime-local">
+
+  <textarea id="notes" data-ph="notes" placeholder="ملاحظات"></textarea>
+
+  <div class="actions">
+   <button style="flex:1" id="saveOrderButton" onclick="addOrder()" data-i18n="saveOrder">
+   حفظ الطلب
+   </button>
+
+   <button class="light hidden" id="cancelOrderEdit"
+   onclick="cancelOrderEdit()" data-i18n="cancel">
+   إلغاء التعديل
+   </button>
   </div>
 
-  <div id="customersPanel" class="card hidden">
-    <h3 data-i18n="customers">العملاء</h3>
-    <div class="actions">
-      <button class="light" onclick="loadCustomers()" data-i18n="showCustomers">عرض العملاء</button>
-      <input id="customerSearch" type="search" oninput="renderCustomers()" data-ph="searchCustomers" placeholder="ابحث عن عميل أو رقم هاتف" style="max-width:430px">
-    </div>
-    <div id="customersList"></div>
+  <p id="addMessage" class="small"></p>
+ </div>
+
+ <div id="customersPanel" class="card hidden">
+  <h3 data-i18n="customers">العملاء</h3>
+
+  <div class="actions">
+   <button class="light" onclick="loadCustomers()" data-i18n="showCustomers">
+   عرض العملاء
+   </button>
+
+   <input id="customerSearch" type="search" oninput="renderCustomers()"
+   data-ph="searchCustomers" placeholder="ابحث عن عميل أو رقم هاتف"
+   style="max-width:430px">
   </div>
 
-  <div id="expensesPanel" class="card hidden">
-    <h3 data-i18n="expenses">المصروفات</h3>
-    <div id="expenseForm">
-      <div id="expenseBranchArea">
-        <label data-i18n="branch">الفرع</label>
-        <select id="expenseBranch"></select>
-      </div>
-      <input id="expenseDescription" data-ph="expenseDescription" placeholder="وصف المصروف">
-      <input id="expenseCategory" data-ph="expenseCategory" placeholder="التصنيف (مثال: كهرباء، مواد)">
-      <input id="expenseAmount" type="number" min="0.001" step="0.001" data-ph="expenseAmount" placeholder="المبلغ">
-      <label data-i18n="expenseDate">تاريخ المصروف</label>
-      <input id="expenseDate" type="date">
-      <textarea id="expenseNotes" data-ph="notes" placeholder="ملاحظات"></textarea>
-      <button onclick="saveExpense()" id="saveExpenseButton" data-i18n="saveExpense">حفظ المصروف</button>
-      <button class="light hidden" id="cancelExpenseEdit" onclick="cancelExpenseEdit()" data-i18n="cancel">إلغاء</button>
-      <p id="expenseMessage" class="small"></p>
-    </div>
-    <h4 data-i18n="expenseList">قائمة المصروفات</h4>
-    <button class="light no-print" onclick="loadExpenses()" data-i18n="refresh">تحديث</button>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th data-i18n="date">التاريخ</th>
-            <th data-i18n="branch">الفرع</th>
-            <th data-i18n="description">الوصف</th>
-            <th data-i18n="category">التصنيف</th>
-            <th data-i18n="amount">المبلغ</th>
-            <th data-i18n="actions">الإجراءات</th>
-          </tr>
-        </thead>
-        <tbody id="expensesBody"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <div id="reportsPanel" class="card hidden">
-    <div class="print-brand">
-      <img id="printLogo" class="hidden" alt="Laundry logo">
-      <h2 id="printLaundryName">نظام إدارة المغسلة</h2>
-    </div>
-    <h3 data-i18n="reports">التقارير</h3>
-    <div class="filters no-print">
-      <div>
-        <label data-i18n="period">الفترة</label>
-        <select id="reportPeriod" onchange="applyReportPeriod()">
-          <option value="today" data-i18n="today">اليوم</option>
-          <option value="week" data-i18n="thisWeek">هذا الأسبوع</option>
-          <option value="month" data-i18n="thisMonth">هذا الشهر</option>
-          <option value="year" data-i18n="thisYear">هذه السنة</option>
-          <option value="custom" data-i18n="custom">فترة مخصصة</option>
-        </select>
-      </div>
-      <div>
-        <label data-i18n="fromDate">من تاريخ</label>
-        <input type="date" id="reportFrom">
-      </div>
-      <div>
-        <label data-i18n="toDate">إلى تاريخ</label>
-        <input type="date" id="reportTo">
-      </div>
-      <div id="reportBranchWrap" class="hidden">
-        <label data-i18n="branch">الفرع</label>
-        <select id="reportBranch">
-          <option value="all" data-i18n="allBranches">كل الفروع</option>
-        </select>
-      </div>
-      <div>
-        <button class="light" onclick="loadReport()" data-i18n="showReport">عرض التقرير</button>
-      </div>
-    </div>
-    <div class="grid" style="margin-top:12px">
-      <div class="stats"><span data-i18n="revenue">الإيرادات</span><strong id="rRevenue">0.000</strong></div>
-      <div class="stats"><span data-i18n="expensesTotal">المصروفات</span><strong id="rExpenses">0.000</strong></div>
-      <div class="stats"><span data-i18n="netIncome">صافي الدخل</span><strong id="rNet">0.000</strong></div>
-      <div class="stats"><span data-i18n="ordersCount">عدد الطلبات</span><strong id="rCount">0</strong></div>
-      <div class="stats"><span data-i18n="completed">مكتملة/مسلمة</span><strong id="rCompleted">0</strong></div>
-      <div class="stats"><span data-i18n="pending">غير مكتملة</span><strong id="rPending">0</strong></div>
-    </div>
-    <p class="small" id="reportRange"></p>
-    <h4 data-i18n="orderDetails">تفاصيل الطلبات</h4>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th data-i18n="orderNo">رقم الطلب</th>
-            <th data-i18n="date">التاريخ</th>
-            <th data-i18n="customer">العميل</th>
-            <th data-i18n="service">الخدمة</th>
-            <th data-i18n="status">الحالة</th>
-            <th data-i18n="amount">المبلغ</th>
-          </tr>
-        </thead>
-        <tbody id="reportOrdersBody"></tbody>
-      </table>
-    </div>
-    <h4 data-i18n="expenseDetails">تفاصيل المصروفات</h4>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th data-i18n="date">التاريخ</th>
-            <th data-i18n="description">الوصف</th>
-            <th data-i18n="category">التصنيف</th>
-            <th data-i18n="amount">المبلغ</th>
-          </tr>
-        </thead>
-        <tbody id="reportExpensesBody"></tbody>
-      </table>
-    </div>
-    <button class="no-print" onclick="window.print()" data-i18n="print">طباعة التقرير</button>
-    <p id="reportMessage" class="small"></p>
-  </div>
-
-  <div id="servicesPanel" class="card hidden">
-    <h3 data-i18n="services">الخدمات والأسعار</h3>
-    <p class="small" data-i18n="servicesHelp">أضف خدمات المغسلة وحدد أسعارها لتسهيل إنشاء الطلبات.</p>
-    <input id="serviceId" type="hidden">
-    <div class="grid">
-      <div>
-        <label data-i18n="serviceNameLabel">اسم الخدمة</label>
-        <input id="catalogServiceName" maxlength="100" data-ph="serviceNameLabel" placeholder="مثال: غسيل وكوي">
-      </div>
-      <div>
-        <label data-i18n="servicePrice">السعر (ر.ع)</label>
-        <input id="catalogServicePrice" type="number" min="0" step="0.001" placeholder="0.000">
-      </div>
-    </div>
-    <div class="actions">
-      <button onclick="saveService()" id="saveServiceButton" data-i18n="addService">إضافة الخدمة</button>
-      <button class="light hidden" id="cancelServiceEdit" onclick="cancelServiceEdit()" data-i18n="cancel">إلغاء</button>
-    </div>
-    <p id="serviceMessage" class="small"></p>
-    <hr>
-    <div class="actions">
-      <h4 style="margin-inline-end:auto" data-i18n="serviceList">قائمة الخدمات</h4>
-      <button class="light" onclick="loadServices()" data-i18n="refresh">تحديث</button>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th data-i18n="serviceNameLabel">اسم الخدمة</th>
-            <th data-i18n="servicePrice">السعر</th>
-            <th data-i18n="status">الحالة</th>
-            <th data-i18n="actions">الإجراءات</th>
-          </tr>
-        </thead>
-        <tbody id="servicesBody"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <div id="settingsPanel" class="card hidden">
-    <h3 data-i18n="settings">إعدادات المغسلة</h3>
-    <label data-i18n="laundryName">اسم المغسلة</label>
-    <input id="laundryNameInput" type="text" maxlength="120" placeholder="اسم المغسلة">
-    <label data-i18n="logo">شعار المغسلة</label>
-    <input id="laundryLogoInput" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
-    <div style="margin:12px 0">
-      <img id="settingsLogoPreview" class="hidden" alt="Logo preview" style="max-width:150px;max-height:110px;object-fit:contain;border:1px solid #ddd;border-radius:8px;padding:5px">
-    </div>
-    <button onclick="saveLaundrySettings()" data-i18n="saveSettings">حفظ الإعدادات</button>
-    <button class="danger" onclick="removeLaundryLogo()" data-i18n="removeLogo">حذف الشعار</button>
-    <p id="settingsMessage" class="small"></p>
-  </div>
-
-  <div id="usersPanel" class="card hidden">
-    <h3 data-i18n="users">إدارة المستخدمين</h3>
-    <p class="small" data-i18n="usersHelp">إضافة الموظفين ومديري الفروع وتحديد صلاحياتهم.</p>
-    <h4 data-i18n="addUser">إضافة مستخدم جديد</h4>
-    <input id="newFullName" data-ph="employeeName" placeholder="اسم الموظف">
-    <input id="newEmail" type="email" data-ph="email" placeholder="البريد الإلكتروني">
-    <input id="newPassword" type="password" data-ph="passwordMin" placeholder="كلمة المرور (8 أحرف على الأقل)">
-    <label data-i18n="permissionType">نوع الصلاحية</label>
-    <select id="newRole">
-      <option value="staff" data-i18n="staff">موظف</option>
-      <option value="branch_manager" data-i18n="branchManager">مدير فرع</option>
-    </select>
-    <label data-i18n="branch">الفرع</label>
-    <select id="newBranch"></select>
-    <button style="width:100%" onclick="createEmployee()" data-i18n="createAccount">إنشاء حساب المستخدم</button>
-    <p id="userMessage" class="small"></p>
-    <hr>
-    <h4 data-i18n="registeredUsers">المستخدمون المسجلون</h4>
-    <div class="actions">
-      <button class="light" onclick="loadUsersList()" data-i18n="refresh">تحديث القائمة</button>
-      <input id="usersSearch" type="search" oninput="filterUsersList()" data-ph="searchUsers" placeholder="ابحث عن مستخدم" style="max-width:430px">
-    </div>
-    <div id="usersList"></div>
-  </div>
+  <div id="customersList"></div>
+ </div>
 </section>
 </div>
 
+  
+  <div id="expensesPanel" class="card hidden">
+   <h3 data-i18n="expenses">المصروفات</h3>
+
+   <div id="expenseBranchArea" class="form-group hidden">
+    <label for="expenseBranch">الفرع</label>
+    <select id="expenseBranch"></select>
+   </div>
+
+   <div class="grid">
+    <div class="form-group">
+     <label for="expenseDescription">وصف المصروف</label>
+     <input id="expenseDescription" type="text" placeholder="مثال: مواد تنظيف">
+    </div>
+    <div class="form-group">
+     <label for="expenseCategory">التصنيف</label>
+     <select id="expenseCategory">
+      <option value="supplies">مواد ومستلزمات</option>
+      <option value="rent">إيجار</option>
+      <option value="salaries">رواتب</option>
+      <option value="utilities">كهرباء وماء</option>
+      <option value="maintenance">صيانة</option>
+      <option value="other">أخرى</option>
+     </select>
+    </div>
+    <div class="form-group">
+     <label for="expenseAmount">المبلغ</label>
+     <input id="expenseAmount" type="number" min="0" step="0.001" placeholder="0.000">
+    </div>
+    <div class="form-group">
+     <label for="expenseDate">التاريخ</label>
+     <input id="expenseDate" type="date">
+    </div>
+   </div>
+
+   <div class="form-group">
+    <label for="expenseNotes">ملاحظات</label>
+    <textarea id="expenseNotes" rows="2"></textarea>
+   </div>
+
+   <div class="actions">
+    <button id="saveExpenseButton" onclick="saveExpense()">حفظ المصروف</button>
+    <button id="cancelExpenseEdit" class="light hidden" onclick="resetExpenseForm()">إلغاء التعديل</button>
+   </div>
+   <p id="expenseMessage" class="message"></p>
+
+   <h4>سجل المصروفات</h4>
+   <div class="table-wrap">
+    <table>
+     <thead>
+      <tr>
+       <th>التاريخ</th>
+       <th>الوصف</th>
+       <th>التصنيف</th>
+       <th>الفرع</th>
+       <th>المبلغ</th>
+       <th>الإجراء</th>
+      </tr>
+     </thead>
+     <tbody id="expensesBody"></tbody>
+    </table>
+   </div>
+  </div>
+
+  <div id="reportsPanel" class="card hidden">
+   <div class="report-header">
+    <img id="printLogo" class="report-logo hidden" alt="شعار المغسلة">
+    <div>
+     <h3 id="printLaundryName">تقارير المغسلة</h3>
+     <p>تقرير الإيرادات والمصروفات والطلبات</p>
+    </div>
+   </div>
+
+   <h3 data-i18n="reports">التقارير</h3>
+
+   <div class="grid">
+    <div class="form-group">
+     <label for="reportPeriod">الفترة</label>
+     <select id="reportPeriod" onchange="applyReportPeriod()">
+      <option value="today">اليوم</option>
+      <option value="week">هذا الأسبوع</option>
+      <option value="month" selected>هذا الشهر</option>
+      <option value="year">هذه السنة</option>
+      <option value="custom">فترة مخصصة</option>
+     </select>
+    </div>
+    <div class="form-group">
+     <label for="reportFrom">من تاريخ</label>
+     <input id="reportFrom" type="date">
+    </div>
+    <div class="form-group">
+     <label for="reportTo">إلى تاريخ</label>
+     <input id="reportTo" type="date">
+    </div>
+   </div>
+
+   <div id="reportBranchWrap" class="form-group hidden">
+    <label for="reportBranch">الفرع</label>
+    <select id="reportBranch"></select>
+   </div>
+
+   <div class="actions">
+    <button onclick="loadReport()">عرض التقرير</button>
+    <button class="light" onclick="window.print()">طباعة التقرير</button>
+   </div>
+
+   <p id="reportRange" class="muted"></p>
+
+   <div class="stats-grid">
+    <div class="stat-card">
+     <span>إجمالي قيمة الطلبات</span>
+     <strong id="rRevenue">0.000</strong>
+    </div>
+    <div class="stat-card">
+     <span>إجمالي المصروفات</span>
+     <strong id="rExpenses">0.000</strong>
+    </div>
+    <div class="stat-card">
+     <span>الصافي</span>
+     <strong id="rNet">0.000</strong>
+    </div>
+    <div class="stat-card">
+     <span>عدد الطلبات</span>
+     <strong id="rCount">0</strong>
+    </div>
+    <div class="stat-card">
+     <span>الطلبات المكتملة</span>
+     <strong id="rCompleted">0</strong>
+    </div>
+    <div class="stat-card">
+     <span>الطلبات قيد التنفيذ</span>
+     <strong id="rPending">0</strong>
+    </div>
+   </div>
+
+   <h4>تفاصيل الطلبات</h4>
+   <div class="table-wrap">
+    <table>
+     <thead>
+      <tr>
+       <th>رقم الطلب</th>
+       <th>التاريخ</th>
+       <th>العميل</th>
+       <th>الحالة</th>
+       <th>المبلغ</th>
+      </tr>
+     </thead>
+     <tbody id="reportOrdersBody"></tbody>
+    </table>
+   </div>
+
+   <h4>تفاصيل المصروفات</h4>
+   <div class="table-wrap">
+    <table>
+     <thead>
+      <tr>
+       <th>التاريخ</th>
+       <th>الوصف</th>
+       <th>التصنيف</th>
+       <th>المبلغ</th>
+      </tr>
+     </thead>
+     <tbody id="reportExpensesBody"></tbody>
+    </table>
+   </div>
+   <p id="reportMessage" class="message"></p>
+  </div>
+
+  <div id="usersPanel" class="card hidden">
+   <h3 data-i18n="users">إدارة الموظفين</h3>
+
+   <h4>إضافة موظف جديد</h4>
+   <div class="grid">
+    <div class="form-group">
+     <label for="newFullName">اسم الموظف</label>
+     <input id="newFullName" type="text" placeholder="الاسم الكامل">
+    </div>
+    <div class="form-group">
+     <label for="newEmail">البريد الإلكتروني</label>
+     <input id="newEmail" type="email" placeholder="name@example.com">
+    </div>
+    <div class="form-group">
+     <label for="newPassword">كلمة المرور</label>
+     <input id="newPassword" type="password" minlength="8" placeholder="8 أحرف على الأقل">
+    </div>
+    <div class="form-group">
+     <label for="newRole">الصلاحية</label>
+     <select id="newRole">
+      <option value="staff">موظف</option>
+      <option value="branch_manager">مدير فرع</option>
+     </select>
+    </div>
+    <div class="form-group">
+     <label for="newBranch">الفرع</label>
+     <select id="newBranch"></select>
+    </div>
+   </div>
+
+   <button onclick="createEmployee()">إضافة الموظف</button>
+   <p id="userMessage" class="message"></p>
+
+   <hr>
+   <h4>الموظفون المسجلون</h4>
+   <input id="usersSearch" type="search" oninput="filterUsersList()" placeholder="ابحث باسم الموظف أو البريد الإلكتروني">
+   <div id="usersList"></div>
+  </div>
+
+  <div id="servicesPanel" class="card hidden">
+   <h3 data-i18n="services">الخدمات والأسعار</h3>
+
+   <input id="serviceId" type="hidden">
+
+   <div class="grid">
+    <div class="form-group">
+     <label for="catalogServiceName">اسم الخدمة</label>
+     <input id="catalogServiceName" type="text" placeholder="مثال: غسيل وكوي">
+    </div>
+    <div class="form-group">
+     <label for="catalogServicePrice">السعر (ر.ع)</label>
+     <input id="catalogServicePrice" type="number" min="0" step="0.001" placeholder="0.000">
+    </div>
+   </div>
+
+   <div class="actions">
+    <button id="saveServiceButton" onclick="saveService()">حفظ الخدمة</button>
+    <button id="cancelServiceEdit" class="light hidden" onclick="cancelServiceEdit()">إلغاء</button>
+   </div>
+   <p id="serviceMessage" class="message"></p>
+
+   <h4>قائمة الخدمات</h4>
+   <div class="table-wrap">
+    <table>
+     <thead>
+      <tr>
+       <th>الخدمة</th>
+       <th>السعر</th>
+       <th>الحالة</th>
+       <th>الإجراءات</th>
+      </tr>
+     </thead>
+     <tbody id="servicesBody"></tbody>
+    </table>
+   </div>
+  </div>
+
+  <div id="settingsPanel" class="card hidden">
+   <h3 data-i18n="settings">إعدادات المغسلة</h3>
+
+   <div class="form-group">
+    <label for="laundryNameInput">اسم المغسلة</label>
+    <input id="laundryNameInput" type="text" placeholder="أدخل اسم المغسلة">
+   </div>
+
+   <div class="form-group">
+    <label for="laundryLogoInput">شعار المغسلة</label>
+    <input id="laundryLogoInput" type="file" accept="image/png,image/jpeg,image/webp">
+    <p class="muted">الصيغ المدعومة: PNG وJPG وWebP، بحد أقصى 2 ميجابايت.</p>
+   </div>
+
+   <div class="form-group">
+    <img id="settingsLogoPreview" class="logo-preview hidden" alt="معاينة شعار المغسلة">
+   </div>
+
+   <div class="actions">
+    <button onclick="saveLaundrySettings()">حفظ الإعدادات</button>
+    <button class="light" onclick="removeLaundryLogo()">إزالة الشعار</button>
+   </div>
+   <p id="settingsMessage" class="message"></p>
+  </div>
+
+ </section>
+</div>
+
 <script>
-/* ================================
-   1. إعداد الاتصال بـ Supabase
-================================ */
+/* =====================================
+   1. إعداد الاتصال والمتغيرات العامة
+===================================== */
+
 const SUPABASE_URL = "https://tnwjnsulimaafmpjaniq.supabase.co";
 const SUPABASE_KEY = "sb_publishable_FcTbrCwFtmPHnQV-2I5ijA_JJlBrdI4";
+
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-/* ================================
-   2. المتغيرات العامة
-================================ */
 let currentUser = null;
 let currentProfile = null;
-
-let ordersCache = [];
 let branchesCache = [];
-let expensesCache = [];
+let ordersCache = [];
 let customersCache = [];
 let servicesCache = [];
-
+let expensesCache = [];
+let usersCache = [];
 let editingOrderId = null;
 let editingExpenseId = null;
+let editingServiceId = null;
 
 let laundrySettings = {
-  laundry_name: "نظام إدارة المغسلة",
-  logo_url: null
+ laundry_name: "نظام إدارة المغسلة",
+ logo_url: null
 };
 
 let language = localStorage.getItem("laundry_language") || "ar";
 
-/* ================================
-   3. الترجمة العربية والإنجليزية
-================================ */
+/* =====================================
+   2. الترجمة والوظائف العامة
+===================================== */
+
 const I18N = {
-ar: {
- appTitle:"نظام إدارة المغسلة",
- subtitle:"إدارة الطلبات والفروع والموظفين",
- loginTitle:"تسجيل الدخول",
- email:"البريد الإلكتروني",
- password:"كلمة المرور",
- login:"تسجيل الدخول",
- forgot:"نسيت كلمة المرور؟",
- newPasswordTitle:"تعيين كلمة مرور جديدة",
- newPassword:"كلمة المرور الجديدة (8 أحرف على الأقل)",
- savePassword:"حفظ كلمة المرور",
- totalOrders:"إجمالي الطلبات",
- newOrders:"طلبات جديدة",
- readyOrders:"طلبات جاهزة",
- orders:"الطلبات",
- newOrder:"طلب جديد",
- customers:"العملاء",
- expenses:"المصروفات",
- reports:"التقارير",
- users:"إدارة المستخدمين",
- services:"الخدمات والأسعار",
- settings:"إعدادات المغسلة",
- logout:"خروج",
- laundryOrders:"طلبات المغسلة",
- refreshOrders:"تحديث الطلبات",
- orderNo:"رقم الطلب",
- customer:"العميل",
- phone:"الهاتف",
- service:"الخدمة",
- amount:"المبلغ",
- status:"الحالة",
- actions:"الإجراءات",
- addOrderTitle:"إضافة طلب جديد",
- chooseBranch:"اختر الفرع",
- customerName:"اسم العميل",
- quantity:"الكمية",
- unitPrice:"سعر الوحدة",
- discount:"الخصم",
- deliveryDate:"موعد التسليم",
- notes:"ملاحظات",
- saveOrder:"حفظ الطلب",
- showCustomers:"عرض العملاء",
- searchCustomers:"ابحث عن عميل أو رقم هاتف",
- searchOrders:"ابحث برقم الطلب أو اسم العميل أو الهاتف أو الخدمة",
- branch:"الفرع",
- expenseDescription:"وصف المصروف",
- expenseCategory:"التصنيف (مثال: كهرباء، مواد)",
- expenseAmount:"المبلغ",
- expenseDate:"تاريخ المصروف",
- saveExpense:"حفظ المصروف",
- cancel:"إلغاء",
- expenseList:"قائمة المصروفات",
- refresh:"تحديث",
- date:"التاريخ",
- description:"الوصف",
- category:"التصنيف",
- period:"الفترة",
- today:"اليوم",
- thisWeek:"هذا الأسبوع",
- thisMonth:"هذا الشهر",
- thisYear:"هذه السنة",
- custom:"فترة مخصصة",
- fromDate:"من تاريخ",
- toDate:"إلى تاريخ",
- allBranches:"كل الفروع",
- showReport:"عرض التقرير",
- revenue:"الإيرادات",
- expensesTotal:"المصروفات",
- netIncome:"صافي الدخل",
- ordersCount:"عدد الطلبات",
- completed:"مكتملة/مسلمة",
- pending:"غير مكتملة",
- orderDetails:"تفاصيل الطلبات",
- expenseDetails:"تفاصيل المصروفات",
- print:"طباعة التقرير",
- usersHelp:"إضافة الموظفين ومديري الفروع وتحديد صلاحياتهم.",
- addUser:"إضافة مستخدم جديد",
- employeeName:"اسم الموظف",
- passwordMin:"كلمة المرور (8 أحرف على الأقل)",
- permissionType:"نوع الصلاحية",
- staff:"موظف",
- branchManager:"مدير فرع",
- createAccount:"إنشاء حساب المستخدم",
- registeredUsers:"المستخدمون المسجلون",
- searchUsers:"ابحث عن مستخدم",
- owner:"مالك النظام",
- active:"نشط",
- inactive:"غير نشط",
- enable:"تفعيل",
- disable:"تعطيل",
- edit:"تعديل",
- delete:"حذف",
- save:"حفظ التعديلات",
- confirmDelete:"هل أنت متأكد من الحذف؟",
- confirmDeleteOrder:"هل تريد حذف هذا الطلب؟",
- allBranchesLabel:"كل الفروع",
- noData:"لا توجد بيانات",
- loading:"يرجى الانتظار...",
- fillFields:"يرجى إدخال جميع البيانات المطلوبة بشكل صحيح.",
- noPermission:"ليس لديك صلاحية لتنفيذ هذا الإجراء.",
- branchError:"تعذر تحميل الفروع.",
- selectBranch:"يرجى اختيار الفرع.",
- orderError:"تعذر حفظ الطلب: ",
- orderSaved:"تم حفظ الطلب بنجاح.",
- orderUpdated:"تم تحديث الطلب بنجاح.",
- orderDeleted:"تم حذف الطلب.",
- statusError:"تعذر تحديث حالة الطلب: ",
- expenseSaved:"تم حفظ المصروف.",
- expenseUpdated:"تم تحديث المصروف.",
- expenseDeleted:"تم حذف المصروف.",
- reportError:"تعذر تحميل التقرير: ",
- range:"الفترة",
- incomeNote:"الإيرادات محسوبة من الطلبات غير الملغاة.",
- enterEmail:"يرجى إدخال البريد الإلكتروني.",
- resetError:"تعذر إرسال رابط الاستعادة: ",
- resetSent:"إذا كان البريد مسجلاً فسيصلك رابط استعادة كلمة المرور.",
- recoveryError:"تعذر تحديث كلمة المرور: ",
- passwordChanged:"تم تغيير كلمة المرور بنجاح.",
- created:"تم إنشاء المستخدم بنجاح.",
- userError:"تعذر إنشاء المستخدم: ",
- userListError:"تعذر تحميل المستخدمين: ",
- serviceError:"تعذر تنفيذ العملية: ",
- serviceSaved:"تمت إضافة الخدمة بنجاح.",
- serviceUpdated:"تم تحديث الخدمة بنجاح.",
- serviceActive:"نشطة",
- serviceInactive:"غير نشطة",
- servicesHelp:"أضف خدمات المغسلة وحدد أسعارها لتسهيل إنشاء الطلبات.",
- serviceNameLabel:"اسم الخدمة",
- servicePrice:"السعر (ر.ع)",
- addService:"إضافة الخدمة",
- serviceList:"قائمة الخدمات",
- laundryName:"اسم المغسلة",
- logo:"شعار المغسلة",
- saveSettings:"حفظ الإعدادات",
- removeLogo:"حذف الشعار",
- settingsSaved:"تم حفظ إعدادات المغسلة بنجاح.",
- logoRemoved:"تم حذف الشعار.",
- logoUpload:"رفع الشعار",
- currency:"ر.ع",
- new:"جديد",
- washing:"قيد الغسيل",
- ironing:"قيد الكي",
- ready:"جاهز",
- delivered:"تم التسليم",
- cancelled:"ملغي"
-},
-en: {
- appTitle:"Laundry Management System",
- subtitle:"Manage orders, branches and staff",
- loginTitle:"Login",
- email:"Email address",
- password:"Password",
- login:"Login",
- forgot:"Forgot password?",
- newPasswordTitle:"Set a new password",
- newPassword:"New password (at least 8 characters)",
- savePassword:"Save password",
- totalOrders:"Total orders",
- newOrders:"New orders",
- readyOrders:"Ready orders",
- orders:"Orders",
- newOrder:"New order",
- customers:"Customers",
- expenses:"Expenses",
- reports:"Reports",
- users:"User management",
- services:"Services & Prices",
- settings:"Laundry settings",
- logout:"Logout",
- laundryOrders:"Laundry orders",
- refreshOrders:"Refresh orders",
- orderNo:"Order No.",
- customer:"Customer",
- phone:"Phone",
- service:"Service",
- amount:"Amount",
- status:"Status",
- actions:"Actions",
- addOrderTitle:"Add new order",
- chooseBranch:"Choose branch",
- customerName:"Customer name",
- quantity:"Quantity",
- unitPrice:"Unit price",
- discount:"Discount",
- deliveryDate:"Delivery date",
- notes:"Notes",
- saveOrder:"Save order",
- showCustomers:"Show customers",
- searchCustomers:"Search by customer or phone",
- searchOrders:"Search by order, customer, phone or service",
- branch:"Branch",
- expenseDescription:"Expense description",
- expenseCategory:"Category",
- expenseAmount:"Amount",
- expenseDate:"Expense date",
- saveExpense:"Save expense",
- cancel:"Cancel",
- expenseList:"Expenses list",
- refresh:"Refresh",
- date:"Date",
- description:"Description",
- category:"Category",
- period:"Period",
- today:"Today",
- thisWeek:"This week",
- thisMonth:"This month",
- thisYear:"This year",
- custom:"Custom period",
- fromDate:"From date",
- toDate:"To date",
- allBranches:"All branches",
- showReport:"Show report",
- revenue:"Revenue",
- expensesTotal:"Expenses",
- netIncome:"Net income",
- ordersCount:"Orders count",
- completed:"Completed / delivered",
- pending:"Pending",
- orderDetails:"Order details",
- expenseDetails:"Expense details",
- print:"Print report",
- usersHelp:"Add employees and branch managers and assign permissions.",
- addUser:"Add new user",
- employeeName:"Employee name",
- passwordMin:"Password (at least 8 characters)",
- permissionType:"Permission type",
- staff:"Staff",
- branchManager:"Branch manager",
- createAccount:"Create user account",
- registeredUsers:"Registered users",
- searchUsers:"Search users",
- owner:"Owner",
- active:"Active",
- inactive:"Inactive",
- enable:"Enable",
- disable:"Disable",
- edit:"Edit",
- delete:"Delete",
- save:"Save changes",
- confirmDelete:"Are you sure you want to delete?",
- confirmDeleteOrder:"Delete this order?",
- allBranchesLabel:"All branches",
- noData:"No data available",
- loading:"Please wait...",
- fillFields:"Please enter all required information correctly.",
- noPermission:"You do not have permission to perform this action.",
- branchError:"Unable to load branches.",
- selectBranch:"Please select a branch.",
- orderError:"Unable to save order: ",
- orderSaved:"Order saved successfully.",
- orderUpdated:"Order updated successfully.",
- orderDeleted:"Order deleted.",
- statusError:"Unable to update order status: ",
- expenseSaved:"Expense saved.",
- expenseUpdated:"Expense updated.",
- expenseDeleted:"Expense deleted.",
- reportError:"Unable to load report: ",
- range:"Period",
- incomeNote:"Revenue includes non-cancelled orders.",
- enterEmail:"Please enter your email address.",
- resetError:"Unable to send reset link: ",
- resetSent:"If the email is registered, a password reset link will be sent.",
- recoveryError:"Unable to update password: ",
- passwordChanged:"Password updated successfully.",
- created:"User created successfully.",
- userError:"Unable to create user: ",
- userListError:"Unable to load users: ",
- serviceError:"Operation failed: ",
- serviceSaved:"Service added successfully.",
- serviceUpdated:"Service updated successfully.",
- serviceActive:"Active",
- serviceInactive:"Inactive",
- servicesHelp:"Add laundry services and prices to simplify order entry.",
- serviceNameLabel:"Service name",
- servicePrice:"Price (OMR)",
- addService:"Add service",
- serviceList:"Services list",
- laundryName:"Laundry name",
- logo:"Laundry logo",
- saveSettings:"Save settings",
- removeLogo:"Remove logo",
- settingsSaved:"Laundry settings saved.",
- logoRemoved:"Logo removed.",
- logoUpload:"Upload logo",
- currency:"OMR",
- new:"New",
- washing:"Washing",
- ironing:"Ironing",
- ready:"Ready",
- delivered:"Delivered",
- cancelled:"Cancelled"
-}
+ ar: {
+  currency:"ر.ع",
+  loading:"جارٍ التحميل...",
+  noData:"لا توجد بيانات",
+  fillFields:"يرجى تعبئة جميع الحقول",
+  noPermission:"ليس لديك صلاحية لتنفيذ هذا الإجراء",
+  new:"جديد",
+  washing:"قيد الغسيل",
+  ironing:"قيد الكي",
+  ready:"جاهز",
+  delivered:"تم التسليم",
+  cancelled:"ملغي",
+  active:"نشط",
+  inactive:"معطل",
+  edit:"تعديل",
+  delete:"حذف",
+  save:"حفظ",
+  all:"الكل",
+  branchManager:"مدير الفرع",
+  staff:"موظف",
+  owner:"المالك"
+ },
+ en: {
+  currency:"OMR",
+  loading:"Loading...",
+  noData:"No data available",
+  fillFields:"Please complete all required fields",
+  noPermission:"You are not authorized to perform this action",
+  new:"New",
+  washing:"Washing",
+  ironing:"Ironing",
+  ready:"Ready",
+  delivered:"Delivered",
+  cancelled:"Cancelled",
+  active:"Active",
+  inactive:"Disabled",
+  edit:"Edit",
+  delete:"Delete",
+  save:"Save",
+  all:"All",
+  branchManager:"Branch Manager",
+  staff:"Staff",
+  owner:"Owner"
+ }
 };
 
-/* ================================
-   4. أدوات مساعدة والترجمة
-================================ */
 function t(key){
- return I18N[language]?.[key] ?? I18N.ar[key] ?? key;
+ return I18N[language]?.[key] || I18N.ar[key] || key;
+}
+
+function message(id, text){
+ const el = document.getElementById(id);
+ if(el) el.textContent = text || "";
+}
+
+function money(value){
+ return Number(value || 0).toFixed(3) + " " + t("currency");
+}
+
+function todayISO(){
+ const d = new Date();
+ return d.getFullYear() + "-" +
+  String(d.getMonth()+1).padStart(2,"0") + "-" +
+  String(d.getDate()).padStart(2,"0");
+}
+
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g, ch => ({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[ch]));
 }
 
 function applyLanguage(){
- document.documentElement.lang=language;
- document.documentElement.dir=language==="ar"?"rtl":"ltr";
+ document.documentElement.lang = language;
+ document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
 
- document.querySelectorAll("[data-i18n]").forEach(el=>{
-  const key=el.getAttribute("data-i18n");
-  if(I18N[language]?.[key])el.textContent=I18N[language][key];
+ document.querySelectorAll("[data-i18n]").forEach(el => {
+  el.textContent = t(el.dataset.i18n);
  });
 
- document.querySelectorAll("[data-ph]").forEach(el=>{
-  const key=el.getAttribute("data-ph");
-  if(I18N[language]?.[key])el.placeholder=I18N[language][key];
+ document.querySelectorAll("[data-ph]").forEach(el => {
+  el.placeholder = t(el.dataset.ph);
  });
-
- const langButton=document.getElementById("langButton");
- if(langButton)langButton.textContent=language==="ar"?"English":"العربية";
-
- if(currentProfile){
-  document.getElementById("userInfo").textContent=
-   (currentProfile.full_name||"User")+" - "+
-   (currentProfile.role==="owner"?t("owner"):
-    currentProfile.role==="branch_manager"?t("branchManager"):t("staff"));
- }
 
  renderOrders();
+ renderCustomers();
  renderServices();
  renderExpenses();
 }
 
 function toggleLanguage(){
- language=language==="ar"?"en":"ar";
- localStorage.setItem("laundry_language",language);
+ language = language === "ar" ? "en" : "ar";
+ localStorage.setItem("laundry_language", language);
  applyLanguage();
 }
 
-function todayISO(){
- const d=new Date();
- return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-}
+/* =====================================
+   3. إعدادات المغسلة والشعار
+===================================== */
 
-function money(value){
- return Number(value||0).toFixed(3)+" "+t("currency");
-}
-
-function message(id,text){
- const el=document.getElementById(id);
- if(el)el.textContent=text||"";
-}
-
-function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,ch=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[ch]));
-}
-
-/* ================================
-   5. تسجيل الدخول واستعادة كلمة المرور
-================================ */
-async function login(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
-
- if(!email||!password){
-  message("loginMessage",t("fillFields"));
-  return;
- }
-
- message("loginMessage",t("loading"));
-
- const {data,error}=await db.auth.signInWithPassword({email,password});
-
- if(error){
-  message("loginMessage",error.message);
-  return;
- }
-
- currentUser=data.user;
- await loadProfile();
-}
-
-async function sendPasswordReset(){
- const email=document.getElementById("email").value.trim();
-
- if(!email){
-  message("loginMessage",t("enterEmail"));
-  return;
- }
-
- const redirectTo=location.origin+location.pathname;
- const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo});
-
- message("loginMessage",error?t("resetError")+error.message:t("resetSent"));
-}
-
-async function saveNewPassword(){
- const password=document.getElementById("recoveryPassword").value;
-
- if(password.length<8){
-  message("recoveryMessage",t("passwordMin"));
-  return;
- }
-
- const {error}=await db.auth.updateUser({password});
-
- message("recoveryMessage",error?t("recoveryError")+error.message:t("passwordChanged"));
-
- if(!error){
-  setTimeout(()=>location.reload(),1200);
- }
-}
-
-/* ================================
-   6. إعدادات اسم المغسلة والشعار
-================================ */
 async function loadLaundrySettings(){
- const {data,error}=await db.from("laundry_settings")
+ const {data,error} = await db
+  .from("laundry_settings")
   .select("id,laundry_name,logo_url")
   .eq("id",1)
   .maybeSingle();
 
  if(error){
-  console.error("Laundry settings:",error.message);
-  applyLaundryBranding();
+  console.error(error);
   return;
  }
 
  if(data){
-  laundrySettings={
-   laundry_name:data.laundry_name||"نظام إدارة المغسلة",
-   logo_url:data.logo_url||null
+  laundrySettings = {
+   laundry_name: data.laundry_name || "نظام إدارة المغسلة",
+   logo_url: data.logo_url || null
   };
  }
 
@@ -847,90 +697,308 @@ async function loadLaundrySettings(){
 }
 
 function applyLaundryBranding(){
- const name=laundrySettings.laundry_name||t("appTitle");
+ const name = laundrySettings.laundry_name || "نظام إدارة المغسلة";
 
- const title=document.getElementById("headerLaundryName");
- const loginTitle=document.getElementById("loginLaundryName");
- const printTitle=document.getElementById("printLaundryName");
+ document.title = name;
 
- if(title)title.textContent=name;
- if(loginTitle)loginTitle.textContent=name;
- if(printTitle)printTitle.textContent=name;
-
- document.title=name;
-
- const images=[
-  document.getElementById("headerLogo"),
-  document.getElementById("loginLogo"),
-  document.getElementById("printLogo"),
-  document.getElementById("settingsLogoPreview")
+ const titleIds = [
+  "headerLaundryName",
+  "printLaundryName",
+  "loginLaundryName"
  ];
 
- images.forEach(img=>{
-  if(!img)return;
-
-  if(laundrySettings.logo_url){
-   img.src=laundrySettings.logo_url;
-   img.classList.remove("hidden");
-  }else{
-   img.removeAttribute("src");
-   img.classList.add("hidden");
-  }
+ titleIds.forEach(id => {
+  const el = document.getElementById(id);
+  if(el) el.textContent = name;
  });
+
+ const logo = document.getElementById("settingsLogoPreview");
+ if(logo){
+  if(laundrySettings.logo_url){
+   logo.src = laundrySettings.logo_url;
+   logo.classList.remove("hidden");
+  }else{
+   logo.removeAttribute("src");
+   logo.classList.add("hidden");
+  }
+ }
+
+ const printLogo = document.getElementById("printLogo");
+ if(printLogo){
+  if(laundrySettings.logo_url){
+   printLogo.src = laundrySettings.logo_url;
+   printLogo.classList.remove("hidden");
+  }else{
+   printLogo.classList.add("hidden");
+  }
+ }
 }
 
 function applySettingsPermissions(){
- const owner=currentProfile?.role==="owner";
+ const panel = document.getElementById("settingsPanel");
+ if(!panel) return;
 
- ["laundryNameInput","laundryLogoInput"].forEach(id=>{
-  const el=document.getElementById(id);
-  if(el)el.disabled=!owner;
- });
+ const allowed = currentProfile?.role === "owner";
 
- document.querySelectorAll("#settingsPanel button").forEach(btn=>{
-  btn.classList.toggle("hidden",!owner);
+ panel.querySelectorAll("input,button").forEach(el => {
+  el.disabled = !allowed;
  });
 }
 
-/* ================================
-   7. تحميل ملف المستخدم والصلاحيات
-================================ */
+async function openSettings(){
+ if(currentProfile?.role !== "owner"){
+  alert(t("noPermission"));
+  return;
+ }
+
+ showPanel("settingsPanel");
+ await loadLaundrySettings();
+
+ const nameInput = document.getElementById("laundryNameInput");
+ if(nameInput){
+  nameInput.value = laundrySettings.laundry_name || "";
+ }
+
+ applySettingsPermissions();
+}
+
+async function saveLaundrySettings(){
+ if(currentProfile?.role !== "owner"){
+  message("settingsMessage",t("noPermission"));
+  return;
+ }
+
+ const name = document.getElementById("laundryNameInput").value.trim();
+
+ if(!name){
+  message("settingsMessage","يرجى إدخال اسم المغسلة");
+  return;
+ }
+
+ const {error} = await db
+  .from("laundry_settings")
+  .upsert({
+   id:1,
+   laundry_name:name,
+   logo_url:laundrySettings.logo_url
+  });
+
+ if(error){
+  message("settingsMessage","تعذر حفظ الإعدادات: "+error.message);
+  return;
+ }
+
+ laundrySettings.laundry_name = name;
+ applyLaundryBranding();
+ message("settingsMessage","تم حفظ الإعدادات بنجاح");
+}
+
+async function removeLaundryLogo(){
+ if(currentProfile?.role !== "owner") return;
+
+ if(!confirm("هل تريد إزالة شعار المغسلة؟")) return;
+
+ const {error} = await db
+  .from("laundry_settings")
+  .update({logo_url:null})
+  .eq("id",1);
+
+ if(error){
+  message("settingsMessage",error.message);
+  return;
+ }
+
+ if(laundrySettings.logo_url){
+  const parts = laundrySettings.logo_url.split("/laundry-assets/");
+  if(parts.length > 1){
+   const path = decodeURIComponent(parts[1].split("?")[0]);
+   await db.storage.from("laundry-assets").remove([path]);
+  }
+ }
+
+ laundrySettings.logo_url = null;
+ applyLaundryBranding();
+ message("settingsMessage","تمت إزالة الشعار");
+}
+
+/* =====================================
+   4. رفع شعار المغسلة
+===================================== */
+
+document.getElementById("laundryLogoInput")?.addEventListener("change", async function(){
+ const file = this.files?.[0];
+ if(!file) return;
+
+ if(currentProfile?.role !== "owner"){
+  message("settingsMessage",t("noPermission"));
+  this.value = "";
+  return;
+ }
+
+ const allowedTypes = ["image/png","image/jpeg","image/webp"];
+
+ if(!allowedTypes.includes(file.type)){
+  message("settingsMessage","يرجى اختيار صورة PNG أو JPG أو WebP");
+  this.value = "";
+  return;
+ }
+
+ if(file.size > 2 * 1024 * 1024){
+  message("settingsMessage","حجم الصورة يجب ألا يتجاوز 2 ميجابايت");
+  this.value = "";
+  return;
+ }
+
+ message("settingsMessage","جارٍ رفع الشعار...");
+
+ const extension = file.type === "image/png" ? "png" :
+  file.type === "image/webp" ? "webp" : "jpg";
+
+ const path = "logos/laundry-logo-" + Date.now() + "." + extension;
+
+ const {error:uploadError} = await db.storage
+  .from("laundry-assets")
+  .upload(path,file,{
+   upsert:true,
+   contentType:file.type
+  });
+
+ if(uploadError){
+  message("settingsMessage","تعذر رفع الصورة: "+uploadError.message);
+  return;
+ }
+
+ const {data} = db.storage
+  .from("laundry-assets")
+  .getPublicUrl(path);
+
+ const url = data.publicUrl;
+
+ const {error:updateError} = await db
+  .from("laundry_settings")
+  .upsert({
+   id:1,
+   laundry_name:laundrySettings.laundry_name,
+   logo_url:url
+  });
+
+ if(updateError){
+  message("settingsMessage","تم رفع الصورة لكن تعذر حفظ الرابط: "+updateError.message);
+  return;
+ }
+
+ laundrySettings.logo_url = url;
+ applyLaundryBranding();
+ message("settingsMessage","تم رفع الشعار وحفظه بنجاح");
+});
+
+/* =====================================
+   5. تسجيل الدخول واستعادة كلمة المرور
+===================================== */
+
+async function login(){
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+
+ if(!email || !password){
+  message("loginMessage",t("fillFields"));
+  return;
+ }
+
+ message("loginMessage",t("loading"));
+
+ const {data,error} = await db.auth.signInWithPassword({
+  email,
+  password
+ });
+
+ if(error){
+  message("loginMessage","تعذر تسجيل الدخول: "+error.message);
+  return;
+ }
+
+ currentUser = data.user;
+ await loadProfile();
+}
+
+async function sendPasswordReset(){
+ const email = document.getElementById("email").value.trim();
+
+ if(!email){
+  message("loginMessage","أدخل البريد الإلكتروني أولاً");
+  return;
+ }
+
+ const {error} = await db.auth.resetPasswordForEmail(email,{
+  redirectTo:location.origin + location.pathname
+ });
+
+ message(
+  "loginMessage",
+  error ? error.message : "إذا كان البريد مسجلاً فسيصلك رابط استعادة كلمة المرور"
+ );
+}
+
+async function saveNewPassword(){
+ const password = document.getElementById("recoveryPassword").value;
+
+ if(password.length < 8){
+  message("recoveryMessage","كلمة المرور يجب ألا تقل عن 8 أحرف");
+  return;
+ }
+
+ const {error} = await db.auth.updateUser({password});
+
+ if(error){
+  message("recoveryMessage",error.message);
+  return;
+ }
+
+ message("recoveryMessage","تم تحديث كلمة المرور بنجاح");
+}
+
+/* =====================================
+   6. تحميل ملف المستخدم والصلاحيات
+===================================== */
+
 async function loadProfile(){
- const {data,error}=await db.from("profiles")
-  .select("full_name,role,branch_id,is_active")
+ const {data,error} = await db
+  .from("profiles")
+  .select("id,full_name,role,branch_id,is_active")
   .eq("id",currentUser.id)
   .single();
 
- if(error||!data){
-  message("loginMessage","لم يتم العثور على ملف المستخدم: "+(error?.message||""));
+ if(error || !data){
+  message("loginMessage","تعذر تحميل بيانات المستخدم");
   await db.auth.signOut();
   return;
  }
 
  if(!data.is_active){
-  message("loginMessage","هذا الحساب غير نشط. يرجى مراجعة المالك.");
+  message("loginMessage","هذا الحساب غير نشط");
   await db.auth.signOut();
   return;
  }
 
- currentProfile={...data,id:currentUser.id};
+ currentProfile = data;
 
  await loadLaundrySettings();
 
- document.getElementById("loginSection").classList.add("hidden");
- document.getElementById("appSection").classList.remove("hidden");
- document.getElementById("settingsNav").classList.remove("hidden");
+ document.getElementById("loginSection")?.classList.add("hidden");
+ document.getElementById("appSection")?.classList.remove("hidden");
 
- document.getElementById("userInfo").textContent=
-  (data.full_name||"User")+" - "+
-  (data.role==="owner"?t("owner"):
-   data.role==="branch_manager"?t("branchManager"):t("staff"));
+ const info = document.getElementById("userInfo");
+ if(info){
+  info.textContent = (data.full_name || "") + " - " + data.role;
+ }
 
- if(data.role==="owner"){
-  document.getElementById("usersNav").classList.remove("hidden");
-  document.getElementById("servicesNav").classList.remove("hidden");
-  document.getElementById("expensesNav").classList.remove("hidden");
-  document.getElementById("reportBranchWrap").classList.remove("hidden");
+ if(data.role === "owner"){
+  ["usersNav","expensesNav","servicesNav","settingsNav"].forEach(id=>{
+   document.getElementById(id)?.classList.remove("hidden");
+  });
+
+  document.getElementById("reportBranchWrap")?.classList.remove("hidden");
+  document.getElementById("ownerBranchArea")?.classList.remove("hidden");
 
   await loadBranchesForUsers();
   await loadBranchesForOrders();
@@ -938,140 +1006,67 @@ async function loadProfile(){
   await loadReportBranches();
  }
 
- if(data.role==="branch_manager"){
-  document.getElementById("expensesNav").classList.remove("hidden");
-  document.getElementById("expenseBranchArea").classList.add("hidden");
+ if(data.role === "branch_manager"){
+  ["expensesNav","servicesNav"].forEach(id=>{
+   document.getElementById(id)?.classList.remove("hidden");
+  });
+
   await loadExpenseBranches();
  }
 
- await loadOrders();
+ if(data.role === "staff"){
+  document.getElementById("servicesNav")?.classList.remove("hidden");
+ }
+
  await loadServices();
+ await loadOrders();
  await loadCustomers();
 
- if(data.role==="owner"||data.role==="branch_manager"){
+ if(data.role === "owner" || data.role === "branch_manager"){
   await loadExpenses();
  }
 
  applyReportPeriod();
  await loadReport();
- applySettingsPermissions();
+ applyLanguage();
 }
 
-/* ================================
-   8. التنقل بين صفحات النظام
-================================ */
+/* =====================================
+   7. التنقل بين صفحات النظام
+===================================== */
+
 function showPanel(id){
- const panels=[
-  "ordersPanel","addPanel","customersPanel","expensesPanel",
-  "reportsPanel","usersPanel","settingsPanel","servicesPanel"
+ const panels = [
+  "ordersPanel",
+  "addPanel",
+  "customersPanel",
+  "expensesPanel",
+  "reportsPanel",
+  "usersPanel",
+  "servicesPanel",
+  "settingsPanel"
  ];
 
  panels.forEach(panel=>{
-  const el=document.getElementById(panel);
-  if(el)el.classList.add("hidden");
+  document.getElementById(panel)?.classList.add("hidden");
  });
 
- const target=document.getElementById(id);
- if(target)target.classList.remove("hidden");
+ document.getElementById(id)?.classList.remove("hidden");
 
- if(id==="ordersPanel")loadOrders();
- if(id==="customersPanel")loadCustomers();
- if(id==="expensesPanel")loadExpenses();
- if(id==="reportsPanel")loadReport();
- if(id==="servicesPanel")loadServices();
+ if(id === "ordersPanel") loadOrders();
+ if(id === "customersPanel") loadCustomers();
+ if(id === "expensesPanel") loadExpenses();
+ if(id === "servicesPanel") loadServices();
+ if(id === "reportsPanel") loadReport();
 }
 
-async function openServices(){
- if(currentProfile?.role!=="owner"){
-  alert(t("noPermission"));
-  return;
- }
+function openServices(){
  showPanel("servicesPanel");
- await loadServices();
-}
-
-async function openSettings(){
- if(!currentProfile)return;
- showPanel("settingsPanel");
- await loadLaundrySettings();
- applySettingsPermissions();
-}
-
-/* ================================
-   9. تحميل الفروع
-================================ */
-async function fillBranchSelect(selectId,includeAll=false){
- const select=document.getElementById(selectId);
- if(!select)return;
-
- const {data,error}=await db.from("branches")
-  .select("id,name")
-  .eq("is_active",true)
-  .order("name");
-
- if(error){
-  select.innerHTML='<option value="">'+escapeHTML(t("branchError"))+'</option>';
-  console.error(error);
-  return;
- }
-
- branchesCache=data||[];
-
- select.innerHTML="";
-
- if(includeAll){
-  const option=document.createElement("option");
-  option.value="all";
-  option.textContent=t("allBranches");
-  select.appendChild(option);
- }
-
- (data||[]).forEach(branch=>{
-  const option=document.createElement("option");
-  option.value=branch.id;
-  option.textContent=branch.name;
-  select.appendChild(option);
- });
-
- if(!includeAll&&currentProfile?.role==="branch_manager"){
-  select.value=currentProfile.branch_id;
- }
-}
-
-async function loadBranchesForUsers(){
- await fillBranchSelect("newBranch");
-}
-
-async function loadBranchesForOrders(){
- if(currentProfile?.role==="owner"){
-  document.getElementById("ownerBranchArea").classList.remove("hidden");
-  await fillBranchSelect("orderBranch");
- }
-}
-
-async function loadExpenseBranches(){
- if(!currentProfile)return;
-
- if(currentProfile.role==="owner"){
-  await fillBranchSelect("expenseBranch");
- }else{
-  const select=document.getElementById("expenseBranch");
-  if(!select)return;
-
-  select.innerHTML="";
-  const option=document.createElement("option");
-  option.value=currentProfile.branch_id;
-  option.textContent=t("branchManager");
-  select.appendChild(option);
- }
-}
-
-async function loadReportBranches(){
- await fillBranchSelect("reportBranch",true);
+ loadServices();
 }
 
 async function openUsers(){
- if(currentProfile?.role!=="owner"){
+ if(currentProfile?.role !== "owner"){
   alert(t("noPermission"));
   return;
  }
@@ -1081,137 +1076,172 @@ async function openUsers(){
  await loadUsersList();
 }
 
-/* ================================
-   10. إدارة حسابات الموظفين
-================================ */
-async function createEmployee(){
- const messageEl=document.getElementById("userMessage");
+/* =====================================
+   8. تحميل الفروع
+===================================== */
 
- if(currentProfile?.role!=="owner"){
-  messageEl.textContent=t("noPermission");
+async function fillBranchSelect(selectId,includeAll=false){
+ const select = document.getElementById(selectId);
+ if(!select) return;
+
+ const {data,error} = await db
+  .from("branches")
+  .select("id,name")
+  .eq("is_active",true)
+  .order("name");
+
+ if(error){
+  select.innerHTML = "";
+  message("userMessage",error.message);
   return;
  }
 
- const full_name=document.getElementById("newFullName").value.trim();
- const email=document.getElementById("newEmail").value.trim();
- const password=document.getElementById("newPassword").value;
- const role=document.getElementById("newRole").value;
- const branch_id=document.getElementById("newBranch").value;
+ branchesCache = data || [];
+ select.innerHTML = "";
 
- if(!full_name||!email||!password||!branch_id){
-  messageEl.textContent=t("fillFields");
-  return;
+ if(includeAll){
+  const option = document.createElement("option");
+  option.value = "all";
+  option.textContent = "كل الفروع";
+  select.appendChild(option);
  }
 
- if(password.length<8){
-  messageEl.textContent=t("passwordMin");
-  return;
- }
+ branchesCache.forEach(branch=>{
+  const option = document.createElement("option");
+  option.value = branch.id;
+  option.textContent = branch.name;
+  select.appendChild(option);
+ });
 
- const button=document.querySelector("#usersPanel button[onclick='createEmployee()']");
- button.disabled=true;
- messageEl.textContent=t("loading");
-
- try{
-  const {data,error}=await db.functions.invoke("create-user-v2",{
-   body:{full_name,email,password,role,branch_id}
-  });
-
-  if(error){
-   let extra="";
-   try{
-    extra=await error.context?.text?.();
-   }catch(e){}
-   messageEl.textContent=t("userError")+(extra||error.message);
-   return;
-  }
-
-  if(data?.error){
-   messageEl.textContent=data.error;
-   return;
-  }
-
-  messageEl.textContent=t("created");
-
-  ["newFullName","newEmail","newPassword"].forEach(id=>{
-   document.getElementById(id).value="";
-  });
-
-  await loadUsersList();
-
- }catch(error){
-  messageEl.textContent=t("userError")+error.message;
- }finally{
-  button.disabled=false;
+ if(currentProfile?.role === "branch_manager"){
+  select.value = currentProfile.branch_id;
  }
 }
 
-async function loadUsersList(){
- const list=document.getElementById("usersList");
+async function loadBranchesForUsers(){
+ await fillBranchSelect("newBranch");
+}
 
- if(currentProfile?.role!=="owner"){
-  list.textContent=t("noPermission");
+async function loadBranchesForOrders(){
+ await fillBranchSelect("orderBranch");
+}
+
+async function loadExpenseBranches(){
+ if(currentProfile?.role === "owner"){
+  await fillBranchSelect("expenseBranch");
+ }else{
+  const select = document.getElementById("expenseBranch");
+  if(select){
+   select.innerHTML = "";
+   const option = document.createElement("option");
+   option.value = currentProfile.branch_id;
+   option.textContent = "فرعي";
+   select.appendChild(option);
+  }
+ }
+}
+
+async function loadReportBranches(){
+ await fillBranchSelect("reportBranch",true);
+}
+
+/* =====================================
+   9. إدارة الموظفين
+===================================== */
+
+async function createEmployee(){
+ if(currentProfile?.role !== "owner"){
+  message("userMessage",t("noPermission"));
   return;
  }
 
- list.textContent=t("loading");
+ const full_name = document.getElementById("newFullName").value.trim();
+ const email = document.getElementById("newEmail").value.trim();
+ const password = document.getElementById("newPassword").value;
+ const role = document.getElementById("newRole").value;
+ const branch_id = document.getElementById("newBranch").value;
 
- const {data,error}=await db.from("profiles")
+ if(!full_name || !email || !password || !branch_id){
+  message("userMessage",t("fillFields"));
+  return;
+ }
+
+ if(password.length < 8){
+  message("userMessage","كلمة المرور يجب ألا تقل عن 8 أحرف");
+  return;
+ }
+
+ message("userMessage",t("loading"));
+
+ const {data,error} = await db.functions.invoke("create-user-v2",{
+  body:{full_name,email,password,role,branch_id}
+ });
+
+ if(error){
+  message("userMessage","تعذر إنشاء الموظف: "+error.message);
+  return;
+ }
+
+ if(data?.error){
+  message("userMessage",data.error);
+  return;
+ }
+
+ message("userMessage","تم إنشاء الموظف بنجاح");
+
+ ["newFullName","newEmail","newPassword"].forEach(id=>{
+  document.getElementById(id).value = "";
+ });
+
+ await loadUsersList();
+}
+
+async function loadUsersList(){
+ if(currentProfile?.role !== "owner") return;
+
+ const list = document.getElementById("usersList");
+ if(!list) return;
+
+ list.textContent = t("loading");
+
+ const {data,error} = await db
+  .from("profiles")
   .select("id,full_name,role,is_active,branch_id,created_at")
   .order("created_at",{ascending:false});
 
  if(error){
-  list.textContent=t("userListError")+error.message;
+  list.textContent = error.message;
   return;
  }
 
- const {data:branches}=await db.from("branches").select("id,name");
- const branchNames={};
+ usersCache = data || [];
 
- (branches||[]).forEach(branch=>{
-  branchNames[branch.id]=branch.name;
- });
+ list.innerHTML = "";
 
- list.innerHTML="";
-
- if(!data?.length){
-  list.textContent=t("noData");
+ if(!usersCache.length){
+  list.textContent = t("noData");
   return;
  }
 
- data.forEach(user=>{
-  const item=document.createElement("div");
-  item.className="user-item";
+ usersCache.forEach(user=>{
+  const item = document.createElement("div");
+  item.className = "user-item";
 
-  const name=document.createElement("strong");
-  name.textContent=user.full_name||"";
+  const branch = branchesCache.find(b=>b.id === user.branch_id);
 
-  const role=document.createElement("p");
-  role.textContent=user.role==="owner"?t("owner"):
-   user.role==="branch_manager"?t("branchManager"):t("staff");
+  item.innerHTML = `
+   <strong>${escapeHTML(user.full_name)}</strong>
+   <p>${escapeHTML(user.role)}</p>
+   <p>${escapeHTML(branch?.name || "—")}</p>
+   <span>${user.is_active ? t("active") : t("inactive")}</span>
+  `;
 
-  const branch=document.createElement("p");
-  branch.textContent=t("branch")+": "+
-   (user.role==="owner"?t("allBranchesLabel"):
-    (branchNames[user.branch_id]||"—"));
-
-  const status=document.createElement("span");
-  status.className=user.is_active?"badge":"badge off";
-  status.textContent=user.is_active?t("active"):t("inactive");
-
-  item.append(name,role,branch,status);
-
-  if(user.role!=="owner"){
-   const actions=document.createElement("div");
-   actions.className="actions";
-
-   const button=document.createElement("button");
-   button.className=user.is_active?"danger":"light";
-   button.textContent=user.is_active?t("disable"):t("enable");
-   button.onclick=()=>toggleUser(user.id,!user.is_active);
-
-   actions.appendChild(button);
-   item.appendChild(actions);
+  if(user.role !== "owner"){
+   const button = document.createElement("button");
+   button.textContent = user.is_active ? "تعطيل" : "تفعيل";
+   button.className = user.is_active ? "danger" : "light";
+   button.onclick = ()=>toggleUser(user.id,!user.is_active);
+   item.appendChild(button);
   }
 
   list.appendChild(item);
@@ -1221,21 +1251,24 @@ async function loadUsersList(){
 }
 
 function filterUsersList(){
- const term=(document.getElementById("usersSearch")?.value||"")
+ const term = (document.getElementById("usersSearch")?.value || "")
   .trim().toLowerCase();
 
  document.querySelectorAll("#usersList .user-item").forEach(item=>{
-  item.classList.toggle("hidden",
-   !item.textContent.toLowerCase().includes(term));
+  item.classList.toggle(
+   "hidden",
+   !item.textContent.toLowerCase().includes(term)
+  );
  });
 }
 
 async function toggleUser(id,active){
- if(currentProfile?.role!=="owner")return;
+ if(currentProfile?.role !== "owner") return;
 
- if(!confirm((active?t("enable"):t("disable"))+"?"))return;
+ if(!confirm(active ? "هل تريد تفعيل الحساب؟" : "هل تريد تعطيل الحساب؟")) return;
 
- const {error}=await db.from("profiles")
+ const {error} = await db
+  .from("profiles")
   .update({is_active:active})
   .eq("id",id)
   .neq("role","owner");
@@ -1248,540 +1281,494 @@ async function toggleUser(id,active){
  await loadUsersList();
 }
 
-/* ================================
-   11. إدارة الخدمات والأسعار
-================================ */
+/* =====================================
+   10. الخدمات والأسعار
+===================================== */
+
 async function loadServices(){
- const {data,error}=await db.from("services")
-  .select("id,name,price,is_active,created_at")
+ const {data,error} = await db
+  .from("services")
+  .select("*")
   .order("name");
 
  if(error){
-  message("serviceMessage",t("serviceError")+error.message);
+  message("serviceMessage",error.message);
   return;
  }
 
- servicesCache=data||[];
+ servicesCache = data || [];
  renderServices();
 
- const datalist=document.getElementById("servicesDatalist");
-
+ const datalist = document.getElementById("servicesDatalist");
  if(datalist){
-  datalist.innerHTML="";
-
-  servicesCache.filter(service=>service.is_active).forEach(service=>{
-   const option=document.createElement("option");
-   option.value=service.name;
+  datalist.innerHTML = "";
+  servicesCache.filter(s=>s.is_active !== false).forEach(service=>{
+   const option = document.createElement("option");
+   option.value = service.name;
    datalist.appendChild(option);
   });
  }
 }
 
- /* ================================
-   12. عرض الخدمات وإضافتها وتعديلها
-================================ */
 function renderServices(){
- const body=document.getElementById("servicesBody");
- if(!body)return;
+ const body = document.getElementById("servicesBody");
+ if(!body) return;
 
- body.innerHTML="";
+ body.innerHTML = "";
+
+ if(!servicesCache.length){
+  body.innerHTML = '<tr><td colspan="4">لا توجد خدمات</td></tr>';
+  return;
+ }
 
  servicesCache.forEach(service=>{
-  const tr=document.createElement("tr");
+  const tr = document.createElement("tr");
 
-  const name=document.createElement("td");
-  name.textContent=service.name;
+  const name = document.createElement("td");
+  name.textContent = service.name;
 
-  const price=document.createElement("td");
-  price.textContent=money(service.price);
+  const price = document.createElement("td");
+  price.textContent = money(service.price);
 
-  const status=document.createElement("td");
-  const badge=document.createElement("span");
-  badge.className=service.is_active?"badge":"badge off";
-  badge.textContent=service.is_active?t("serviceActive"):t("serviceInactive");
-  status.appendChild(badge);
+  const status = document.createElement("td");
+  status.textContent = service.is_active === false ? "معطلة" : "نشطة";
 
-  const actions=document.createElement("td");
-  const wrap=document.createElement("div");
-  wrap.className="actions";
+  const actions = document.createElement("td");
 
-  if(currentProfile?.role==="owner"){
-   const edit=document.createElement("button");
-   edit.className="light";
-   edit.textContent=t("edit");
-   edit.onclick=()=>editService(service.id);
+  if(currentProfile?.role === "owner"){
+   const edit = document.createElement("button");
+   edit.textContent = "تعديل";
+   edit.className = "light";
+   edit.onclick = ()=>editService(service.id);
 
-   const toggle=document.createElement("button");
-   toggle.className=service.is_active?"danger":"light";
-   toggle.textContent=service.is_active?t("disable"):t("enable");
-   toggle.onclick=()=>toggleService(service.id,!service.is_active);
+   const toggle = document.createElement("button");
+   toggle.textContent = service.is_active === false ? "تفعيل" : "تعطيل";
+   toggle.onclick = ()=>toggleService(service.id,service.is_active === false);
 
-   wrap.append(edit,toggle);
+   actions.append(edit,toggle);
   }
 
-  actions.appendChild(wrap);
   tr.append(name,price,status,actions);
   body.appendChild(tr);
  });
-
- if(!servicesCache.length){
-  const tr=document.createElement("tr");
-  const td=document.createElement("td");
-  td.colSpan=4;
-  td.textContent=t("noData");
-  tr.appendChild(td);
-  body.appendChild(tr);
- }
 }
 
 async function saveService(){
- if(currentProfile?.role!=="owner"){
+ if(currentProfile?.role !== "owner"){
   message("serviceMessage",t("noPermission"));
   return;
  }
 
- const id=document.getElementById("serviceId").value;
- const name=document.getElementById("catalogServiceName").value.trim();
- const priceInput=document.getElementById("catalogServicePrice").value;
- const price=Number(priceInput);
+ const name = document.getElementById("catalogServiceName").value.trim();
+ const rawPrice = document.getElementById("catalogServicePrice").value;
+ const price = Number(rawPrice);
 
- if(!name||priceInput===""||!Number.isFinite(price)||price<0){
-  message("serviceMessage",t("fillFields"));
+ if(!name || rawPrice === "" || !Number.isFinite(price) || price < 0){
+  message("serviceMessage","أدخل اسم الخدمة وسعراً صحيحاً");
   return;
  }
 
- const result=id
-  ?await db.from("services").update({name,price}).eq("id",id)
-  :await db.from("services").insert({name,price,is_active:true});
+ const payload = {name,price};
 
- if(result.error){
-  message("serviceMessage",t("serviceError")+result.error.message);
+ let query;
+
+ if(editingServiceId){
+  query = db.from("services").update(payload).eq("id",editingServiceId);
+ }else{
+  query = db.from("services").insert(payload);
+ }
+
+ const {error} = await query;
+
+ if(error){
+  message("serviceMessage","تعذر حفظ الخدمة: "+error.message);
   return;
  }
 
- message("serviceMessage",id?t("serviceUpdated"):t("serviceSaved"));
+ message("serviceMessage","تم حفظ الخدمة بنجاح");
  cancelServiceEdit();
  await loadServices();
 }
 
 function editService(id){
- const service=servicesCache.find(x=>String(x.id)===String(id));
- if(!service)return;
+ const service = servicesCache.find(s=>s.id === id);
+ if(!service) return;
 
- document.getElementById("serviceId").value=service.id;
- document.getElementById("catalogServiceName").value=service.name;
- document.getElementById("catalogServicePrice").value=service.price;
-
- document.getElementById("saveServiceButton").textContent=t("save");
+ editingServiceId = id;
+ document.getElementById("catalogServiceName").value = service.name;
+ document.getElementById("catalogServicePrice").value = service.price;
+ document.getElementById("saveServiceButton").textContent = "تحديث الخدمة";
  document.getElementById("cancelServiceEdit").classList.remove("hidden");
 }
 
 function cancelServiceEdit(){
- document.getElementById("serviceId").value="";
- document.getElementById("catalogServiceName").value="";
- document.getElementById("catalogServicePrice").value="";
- document.getElementById("saveServiceButton").textContent=t("addService");
+ editingServiceId = null;
+ document.getElementById("catalogServiceName").value = "";
+ document.getElementById("catalogServicePrice").value = "";
+ document.getElementById("saveServiceButton").textContent = "حفظ الخدمة";
  document.getElementById("cancelServiceEdit").classList.add("hidden");
 }
 
 async function toggleService(id,active){
- if(currentProfile?.role!=="owner")return;
+ if(currentProfile?.role !== "owner") return;
 
- const {error}=await db.from("services")
+ const {error} = await db
+  .from("services")
   .update({is_active:active})
   .eq("id",id);
 
  if(error){
-  message("serviceMessage",t("serviceError")+error.message);
+  message("serviceMessage",error.message);
   return;
  }
 
  await loadServices();
 }
 
-/* ================================
-   13. إدارة العملاء
-================================ */
-async function findOrCreateCustomer(name,phone,branchId,notes){
- const {data:existing,error:searchError}=await db.from("customers")
-  .select("id,full_name,phone")
-  .eq("branch_id",branchId)
-  .eq("phone",phone)
-  .limit(1)
-  .maybeSingle();
+/* =====================================
+   11. العملاء
+===================================== */
 
- if(searchError)throw searchError;
+async function findOrCreateCustomer(name,phone){
+ let query = db.from("customers")
+  .select("id")
+  .eq("phone",phone);
 
- if(existing){
-  const {error:updateError}=await db.from("customers")
-   .update({full_name:name,notes:notes||null})
-   .eq("id",existing.id);
-
-  if(updateError)throw updateError;
-  return existing.id;
+ if(currentProfile.role !== "owner"){
+  query = query.eq("branch_id",currentProfile.branch_id);
  }
 
- const {data,error}=await db.from("customers")
+ const {data,error} = await query.maybeSingle();
+
+ if(error) throw error;
+ if(data) return data.id;
+
+ const {data:created,error:createError} = await db
+  .from("customers")
   .insert({
-   branch_id:branchId,
-   full_name:name,
-   phone:phone,
-   notes:notes||null
+   name,
+   phone,
+   branch_id:currentProfile.role === "owner"
+    ? document.getElementById("orderBranch").value
+    : currentProfile.branch_id
   })
   .select("id")
   .single();
 
- if(error)throw error;
- return data.id;
+ if(createError) throw createError;
+
+ return created.id;
 }
 
 async function loadCustomers(){
- const list=document.getElementById("customersList");
- if(!list)return;
+ if(!currentProfile) return;
 
- list.textContent=t("loading");
-
- let query=db.from("customers")
-  .select("id,branch_id,full_name,phone,notes,created_at")
+ let query = db.from("customers")
+  .select("*")
   .order("created_at",{ascending:false});
 
- if(currentProfile?.role==="staff"||currentProfile?.role==="branch_manager"){
-  query=query.eq("branch_id",currentProfile.branch_id);
+ if(currentProfile.role !== "owner"){
+  query = query.eq("branch_id",currentProfile.branch_id);
  }
 
- const {data,error}=await query;
+ const {data,error} = await query;
 
  if(error){
-  list.textContent=error.message;
+  console.error(error);
   return;
  }
 
- customersCache=data||[];
+ customersCache = data || [];
  renderCustomers();
 }
 
 function renderCustomers(){
- const list=document.getElementById("customersList");
- if(!list)return;
+ const list = document.getElementById("customersList");
+ if(!list) return;
 
- const term=(document.getElementById("customerSearch")?.value||"")
+ const term = (document.getElementById("customerSearch")?.value || "")
   .trim().toLowerCase();
 
- list.innerHTML="";
+ const filtered = customersCache.filter(customer=>{
+  return [customer.name,customer.phone]
+   .some(v=>String(v || "").toLowerCase().includes(term));
+ });
 
- const filtered=customersCache.filter(customer=>
-  (customer.full_name||"").toLowerCase().includes(term)||
-  (customer.phone||"").toLowerCase().includes(term)
- );
+ list.innerHTML = "";
 
  if(!filtered.length){
-  list.textContent=t("noData");
+  list.textContent = t("noData");
   return;
  }
 
+ const table = document.createElement("table");
+ table.innerHTML = `
+  <thead>
+   <tr><th>اسم العميل</th><th>رقم الهاتف</th></tr>
+  </thead>
+  <tbody></tbody>
+ `;
+
+ const body = table.querySelector("tbody");
+
  filtered.forEach(customer=>{
-  const item=document.createElement("div");
-  item.className="user-item";
+  const tr = document.createElement("tr");
+  const name = document.createElement("td");
+  const phone = document.createElement("td");
 
-  const name=document.createElement("strong");
-  name.textContent=customer.full_name;
+  name.textContent = customer.name || "";
+  phone.textContent = customer.phone || "";
 
-  const phone=document.createElement("p");
-  phone.textContent=t("phone")+": "+customer.phone;
-
-  const notes=document.createElement("p");
-  notes.className="small";
-  notes.textContent=customer.notes||"";
-
-  item.append(name,phone,notes);
-  list.appendChild(item);
+  tr.append(name,phone);
+  body.appendChild(tr);
  });
+
+ list.appendChild(table);
 }
 
-/* ================================
-   14. إنشاء الطلبات وتعديلها
-================================ */
+/* =====================================
+   12. الطلبات
+===================================== */
+
 function getSelectedBranch(){
- if(currentProfile?.role==="owner"){
-  return document.getElementById("orderBranch").value;
+ if(currentProfile?.role === "owner"){
+  return document.getElementById("orderBranch")?.value || null;
  }
- return currentProfile?.branch_id||null;
+
+ return currentProfile?.branch_id || null;
 }
 
 function resetOrderForm(){
+ editingOrderId = null;
+
  [
-  "customerName","customerPhone","serviceName",
-  "unitPrice","notes","dueDate"
+  "customerName",
+  "customerPhone",
+  "serviceName",
+  "unitPrice",
+  "notes",
+  "dueDate"
  ].forEach(id=>{
-  document.getElementById(id).value="";
+  const el = document.getElementById(id);
+  if(el) el.value = "";
  });
 
- document.getElementById("quantity").value="1";
- document.getElementById("discount").value="0";
+ ["quantity","discount"].forEach(id=>{
+  const el = document.getElementById(id);
+  if(el) el.value = id === "quantity" ? 1 : 0;
+ });
 
- editingOrderId=null;
+ const button = document.getElementById("saveOrderButton");
+ if(button) button.textContent = "حفظ الطلب";
 
- document.getElementById("saveOrderButton").textContent=t("saveOrder");
- document.getElementById("cancelOrderEdit").classList.add("hidden");
-}
-
-function cancelOrderEdit(){
- resetOrderForm();
- message("addMessage","");
+ document.getElementById("cancelOrderEdit")?.classList.add("hidden");
 }
 
 async function addOrder(){
- const button=document.getElementById("saveOrderButton");
- const name=document.getElementById("customerName").value.trim();
- const phone=document.getElementById("customerPhone").value.trim();
- const serviceName=document.getElementById("serviceName").value.trim();
- const quantity=Number(document.getElementById("quantity").value);
- const unitPrice=Number(document.getElementById("unitPrice").value);
- const discount=Number(document.getElementById("discount").value||0);
- const dueDate=document.getElementById("dueDate").value||null;
- const notes=document.getElementById("notes").value.trim();
- const branchId=getSelectedBranch();
+ if(!currentProfile) return;
 
- if(!name||!phone||!serviceName||!branchId||
-    !Number.isInteger(quantity)||quantity<1||
-    !Number.isFinite(unitPrice)||unitPrice<0||
-    !Number.isFinite(discount)||discount<0){
-  message("addMessage",t("fillFields"));
+ const customerName = document.getElementById("customerName").value.trim();
+ const customerPhone = document.getElementById("customerPhone").value.trim();
+ const serviceName = document.getElementById("serviceName").value.trim();
+ const rawPrice = document.getElementById("unitPrice").value;
+ const quantity = Number(document.getElementById("quantity").value);
+ const discount = Number(document.getElementById("discount").value || 0);
+ const notes = document.getElementById("notes").value.trim();
+ const dueDate = document.getElementById("dueDate").value;
+ const branch_id = getSelectedBranch();
+
+ if(!customerName || !customerPhone || !serviceName || rawPrice === "" || !branch_id){
+  message("orderMessage",t("fillFields"));
   return;
  }
 
- const total=(quantity*unitPrice)-discount;
+ const unitPrice = Number(rawPrice);
 
- if(total<0){
-  message("addMessage",t("fillFields"));
+ if(!Number.isFinite(unitPrice) || unitPrice < 0 ||
+    !Number.isFinite(quantity) || quantity <= 0 ||
+    !Number.isFinite(discount) || discount < 0){
+  message("orderMessage","تحقق من السعر والكمية والخصم");
   return;
  }
 
- button.disabled=true;
- message("addMessage",t("loading"));
+ const subtotal = unitPrice * quantity;
+
+ if(discount > subtotal){
+  message("orderMessage","الخصم لا يمكن أن يتجاوز إجمالي الطلب");
+  return;
+ }
+
+ message("orderMessage",t("loading"));
 
  try{
-  let customerId=null;
+  const customer_id = await findOrCreateCustomer(customerName,customerPhone);
 
-  try{
-   customerId=await findOrCreateCustomer(name,phone,branchId,notes);
-  }catch(customerError){
-   throw new Error("تعذر حفظ بيانات العميل: "+customerError.message);
-  }
-
-  const selectedService=servicesCache.find(s=>
-   s.is_active&&s.name.trim().toLowerCase()===serviceName.toLowerCase()
-  );
-
-  const payload={
-   branch_id:branchId,
-   customer_id:customerId,
-   customer_name:name,
-   customer_phone:phone,
-   service_id:selectedService?.id||null,
+  const payload = {
+   customer_id,
+   customer_name:customerName,
+   customer_phone:customerPhone,
    service_name:serviceName,
    quantity,
    unit_price:unitPrice,
    discount,
-   total,
-   due_at:dueDate,
-   notes:notes||null
+   total:subtotal-discount,
+   notes,
+   due_date:dueDate || null,
+   branch_id,
+   status:"new"
   };
 
   let result;
 
   if(editingOrderId){
-   /* لا نغيّر الحالة أو created_by عند تعديل الطلب */
-   result=await db.from("orders")
+   result = await db.from("orders")
     .update(payload)
     .eq("id",editingOrderId);
   }else{
-   result=await db.from("orders")
-    .insert(payload);
+   result = await db.from("orders").insert(payload);
   }
 
-  if(result.error)throw result.error;
+  if(result.error) throw result.error;
 
-  message("addMessage",editingOrderId?t("orderUpdated"):t("orderSaved"));
+  message("orderMessage","تم حفظ الطلب بنجاح");
 
   resetOrderForm();
   await loadOrders();
   await loadCustomers();
+  await updateDashboardStats();
 
  }catch(error){
-  message("addMessage",t("orderError")+error.message);
- }finally{
-  button.disabled=false;
+  message("orderMessage","تعذر حفظ الطلب: "+error.message);
  }
 }
 
-function editOrder(id){
- const order=ordersCache.find(x=>String(x.id)===String(id));
- if(!order)return;
+async function editOrder(id){
+ const order = ordersCache.find(o=>o.id === id);
+ if(!order) return;
 
- if(currentProfile?.role==="staff"&&
-    order.branch_id!==currentProfile.branch_id){
-  alert(t("noPermission"));
-  return;
- }
+ editingOrderId = id;
 
- editingOrderId=order.id;
+ document.getElementById("customerName").value = order.customer_name || "";
+ document.getElementById("customerPhone").value = order.customer_phone || "";
+ document.getElementById("serviceName").value = order.service_name || "";
+ document.getElementById("unitPrice").value = order.unit_price || "";
+ document.getElementById("quantity").value = order.quantity || 1;
+ document.getElementById("discount").value = order.discount || 0;
+ document.getElementById("notes").value = order.notes || "";
+ document.getElementById("dueDate").value = order.due_date || "";
 
- if(currentProfile?.role==="owner"){
-  document.getElementById("orderBranch").value=order.branch_id;
- }
-
- document.getElementById("customerName").value=order.customer_name||"";
- document.getElementById("customerPhone").value=order.customer_phone||"";
- document.getElementById("serviceName").value=order.service_name||"";
- document.getElementById("quantity").value=order.quantity||1;
- document.getElementById("unitPrice").value=order.unit_price||0;
- document.getElementById("discount").value=order.discount||0;
- document.getElementById("dueDate").value=order.due_at||"";
- document.getElementById("notes").value=order.notes||"";
-
- document.getElementById("saveOrderButton").textContent=t("save");
+ document.getElementById("saveOrderButton").textContent = "تحديث الطلب";
  document.getElementById("cancelOrderEdit").classList.remove("hidden");
 
  showPanel("addPanel");
 }
 
-/* ================================
-   15. عرض الطلبات وتحديث حالتها
-================================ */
-function statusText(status){
- const map={
-  new:"new",
-  washing:"washing",
-  ironing:"ironing",
-  ready:"ready",
-  delivered:"delivered",
-  cancelled:"cancelled"
- };
- return t(map[status]||status||"new");
-}
-
 async function loadOrders(){
- const body=document.getElementById("ordersBody");
- if(!body)return;
+ if(!currentProfile) return;
 
- body.innerHTML="";
- message("ordersMessage",t("loading"));
-
- let query=db.from("orders")
+ let query = db.from("orders")
   .select("*")
   .order("received_at",{ascending:false});
 
- if(currentProfile?.role!=="owner"){
-  query=query.eq("branch_id",currentProfile.branch_id);
+ if(currentProfile.role !== "owner"){
+  query = query.eq("branch_id",currentProfile.branch_id);
  }
 
- const {data,error}=await query;
+ const {data,error} = await query;
 
  if(error){
-  message("ordersMessage",t("orderError")+error.message);
+  message("ordersMessage",error.message);
   return;
  }
 
- ordersCache=data||[];
+ ordersCache = data || [];
  renderOrders();
- updateDashboardStats();
- message("ordersMessage","");
+ await updateDashboardStats();
+}
+
+function statusText(status){
+ return t(status || "new");
 }
 
 function renderOrders(){
- const body=document.getElementById("ordersBody");
- if(!body)return;
+ const body = document.getElementById("ordersBody");
+ if(!body) return;
 
- body.innerHTML="";
+ body.innerHTML = "";
 
- const term=(document.getElementById("orderSearch")?.value||"")
+ const term = (document.getElementById("orderSearch")?.value || "")
   .trim().toLowerCase();
 
- const filtered=ordersCache.filter(order=>
-  String(order.order_number||"").toLowerCase().includes(term)||
-  (order.customer_name||"").toLowerCase().includes(term)||
-  (order.customer_phone||"").toLowerCase().includes(term)||
-  (order.service_name||"").toLowerCase().includes(term)
- );
+ const filtered = ordersCache.filter(order=>{
+  return [
+   order.order_number,
+   order.customer_name,
+   order.customer_phone,
+   order.service_name
+  ].some(value=>String(value || "").toLowerCase().includes(term));
+ });
 
  filtered.forEach(order=>{
-  const tr=document.createElement("tr");
+  const tr = document.createElement("tr");
 
-  const values=[
-   order.order_number,
+  [
+   order.order_number || order.id,
    order.customer_name,
    order.customer_phone,
    order.service_name,
    money(order.total)
-  ];
-
-  values.forEach(value=>{
-   const td=document.createElement("td");
-   td.textContent=value??"";
+  ].forEach(value=>{
+   const td = document.createElement("td");
+   td.textContent = value ?? "";
    tr.appendChild(td);
   });
 
-  const statusCell=document.createElement("td");
-  const select=document.createElement("select");
+  const statusCell = document.createElement("td");
+  const select = document.createElement("select");
 
-  [
-   ["new",t("new")],
-   ["washing",t("washing")],
-   ["ironing",t("ironing")],
-   ["ready",t("ready")],
-   ["delivered",t("delivered")],
-   ["cancelled",t("cancelled")]
-  ].forEach(([value,label])=>{
-   const option=document.createElement("option");
-   option.value=value;
-   option.textContent=label;
+  ["new","washing","ironing","ready","delivered","cancelled"].forEach(status=>{
+   const option = document.createElement("option");
+   option.value = status;
+   option.textContent = statusText(status);
+   option.selected = order.status === status;
    select.appendChild(option);
   });
 
-  select.value=order.status||"new";
-  select.onchange=()=>updateOrderStatus(order.id,select.value);
+  select.onchange = ()=>updateOrderStatus(order.id,select.value);
   statusCell.appendChild(select);
   tr.appendChild(statusCell);
 
-  const actionsCell=document.createElement("td");
-  const wrap=document.createElement("div");
-  wrap.className="actions";
+  const actions = document.createElement("td");
 
-  const edit=document.createElement("button");
-  edit.className="light";
-  edit.textContent=t("edit");
-  edit.onclick=()=>editOrder(order.id);
+  if(currentProfile?.role === "owner" || currentProfile?.role === "branch_manager"){
+   const edit = document.createElement("button");
+   edit.textContent = "تعديل";
+   edit.className = "light";
+   edit.onclick = ()=>editOrder(order.id);
+   actions.appendChild(edit);
+  }
 
-  const invoice=document.createElement("button");
-  invoice.className="secondary";
-  invoice.textContent=language==="ar"?"الفاتورة PDF":"PDF Invoice";
-  invoice.onclick=()=>downloadInvoice(order.id);
+  const invoice = document.createElement("button");
+  invoice.textContent = "فاتورة PDF";
+  invoice.className = "light";
+  invoice.onclick = ()=>downloadInvoice(order);
+  actions.appendChild(invoice);
 
-  wrap.append(edit,invoice);
-  actionsCell.appendChild(wrap);
-  tr.appendChild(actionsCell);
-
+  tr.appendChild(actions);
   body.appendChild(tr);
  });
-
- if(!filtered.length){
-  const tr=document.createElement("tr");
-  const td=document.createElement("td");
-  td.colSpan=7;
-  td.textContent=t("noData");
-  tr.appendChild(td);
-  body.appendChild(tr);
- }
 }
 
 async function updateOrderStatus(id,status){
- const {error}=await db.from("orders")
+ const order = ordersCache.find(o=>o.id === id);
+ if(!order) return;
+
+ const {error} = await db.from("orders")
   .update({status})
   .eq("id",id);
 
  if(error){
-  alert(t("statusError")+error.message);
+  alert("تعذر تحديث الحالة: "+error.message);
   await loadOrders();
   return;
  }
@@ -1789,98 +1776,101 @@ async function updateOrderStatus(id,status){
  await loadOrders();
 }
 
-function updateDashboardStats(){
- const total=ordersCache.length;
- const newCount=ordersCache.filter(o=>o.status==="new").length;
- const readyCount=ordersCache.filter(o=>o.status==="ready").length;
+async function updateDashboardStats(){
+ const total = ordersCache.length;
+ const newCount = ordersCache.filter(o=>o.status === "new").length;
+ const readyCount = ordersCache.filter(o=>o.status === "ready").length;
 
- document.getElementById("totalOrders").textContent=total;
- document.getElementById("newOrders").textContent=newCount;
- document.getElementById("readyOrders").textContent=readyCount;
+ const values = {
+  totalOrders:total,
+  newOrders:newCount,
+  readyOrders:readyCount
+ };
+
+ Object.entries(values).forEach(([id,value])=>{
+  const el = document.getElementById(id);
+  if(el) el.textContent = value;
+ });
 }
 
-/* ================================
-   16. فاتورة PDF
-================================ */
-async function downloadInvoice(id){
- const order=ordersCache.find(x=>String(x.id)===String(id));
- if(!order)return;
+/* =====================================
+   13. فاتورة PDF
+===================================== */
 
- if(typeof html2pdf==="undefined"){
-  alert("مكتبة إنشاء PDF غير متاحة. تحقق من اتصال الإنترنت.");
-  return;
- }
+function downloadInvoice(order){
+ const wrapper = document.createElement("div");
 
- const wrapper=document.createElement("div");
+ wrapper.style.cssText =
+  "direction:rtl;font-family:Arial;padding:25px;background:#fff;color:#222;width:700px";
 
- wrapper.style.cssText=
-  "width:720px;padding:30px;background:#fff;color:#243449;font-family:Arial,sans-serif;direction:rtl;";
+ const logo = laundrySettings.logo_url
+  ? `<img src="${escapeHTML(laundrySettings.logo_url)}" style="max-width:100px;max-height:90px;object-fit:contain">`
+  : "";
 
- const logo=laundrySettings.logo_url
-  ?'<img src="'+escapeHTML(laundrySettings.logo_url)+'" style="max-width:100px;max-height:80px;object-fit:contain">'
-  :"";
-
- wrapper.innerHTML=`
-  <div style="text-align:center;border-bottom:2px solid #137b74;padding-bottom:18px">
+ wrapper.innerHTML = `
+  <div style="text-align:center;margin-bottom:25px">
    ${logo}
    <h2>${escapeHTML(laundrySettings.laundry_name)}</h2>
    <h3>فاتورة طلب</h3>
-   <p>رقم الطلب: ${escapeHTML(order.order_number)}</p>
   </div>
-  <div style="padding:20px 0;line-height:2">
-   <p><strong>اسم العميل:</strong> ${escapeHTML(order.customer_name)}</p>
-   <p><strong>رقم الهاتف:</strong> ${escapeHTML(order.customer_phone)}</p>
-   <p><strong>تاريخ الاستلام:</strong> ${escapeHTML(new Date(order.received_at).toLocaleString(language==="ar"?"ar-OM":"en-GB"))}</p>
-   <p><strong>موعد التسليم:</strong> ${escapeHTML(order.due_at||"—")}</p>
-   <p><strong>الخدمة:</strong> ${escapeHTML(order.service_name)}</p>
-   <p><strong>الكمية:</strong> ${escapeHTML(order.quantity)}</p>
-   <p><strong>سعر الوحدة:</strong> ${money(order.unit_price)}</p>
-   <p><strong>الخصم:</strong> ${money(order.discount)}</p>
-   <h2 style="background:#edf8f6;padding:15px;border-radius:8px">
-    الإجمالي: ${money(order.total)}
-   </h2>
-   <p><strong>الحالة:</strong> ${escapeHTML(statusText(order.status))}</p>
-   <p><strong>ملاحظات:</strong> ${escapeHTML(order.notes||"—")}</p>
-  </div>
-  <div style="text-align:center;border-top:1px solid #ddd;padding-top:15px">
-   شكراً لثقتكم بنا
-  </div>
+  <p><strong>رقم الطلب:</strong> ${escapeHTML(order.order_number || order.id)}</p>
+  <p><strong>اسم العميل:</strong> ${escapeHTML(order.customer_name)}</p>
+  <p><strong>الهاتف:</strong> ${escapeHTML(order.customer_phone)}</p>
+  <p><strong>الخدمة:</strong> ${escapeHTML(order.service_name)}</p>
+  <p><strong>الكمية:</strong> ${escapeHTML(order.quantity)}</p>
+  <p><strong>سعر الوحدة:</strong> ${money(order.unit_price)}</p>
+  <p><strong>الخصم:</strong> ${money(order.discount)}</p>
+  <h2 style="border-top:1px solid #ddd;padding-top:15px">
+   الإجمالي: ${money(order.total)}
+  </h2>
+  <p><strong>الحالة:</strong> ${escapeHTML(statusText(order.status))}</p>
+  <p><strong>تاريخ الاستلام:</strong> ${escapeHTML(order.received_at || "")}</p>
+  <hr>
+  <p style="text-align:center">شكراً لثقتكم بنا</p>
  `;
 
- const options={
-  margin:8,
-  filename:"Laundry-Invoice-"+order.order_number+".pdf",
+ document.body.appendChild(wrapper);
+
+ html2pdf().set({
+  margin:10,
+  filename:"Laundry-Invoice-"+(order.order_number || order.id)+".pdf",
   image:{type:"jpeg",quality:0.98},
   html2canvas:{scale:2,useCORS:true},
   jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}
- };
-
- try{
-  await html2pdf().set(options).from(wrapper).save();
- }catch(error){
+ }).from(wrapper).save().then(()=>{
+  wrapper.remove();
+ }).catch(error=>{
+  wrapper.remove();
   alert("تعذر إنشاء الفاتورة: "+error.message);
- }
+ });
 }
 
-/* ================================
-   17. إدارة المصروفات
-================================ */
+/* =====================================
+   14. المصروفات
+===================================== */
+
+function expenseBranchId(){
+ return currentProfile?.role === "owner"
+  ? document.getElementById("expenseBranch").value
+  : currentProfile?.branch_id;
+}
+
 function resetExpenseForm(){
+ editingExpenseId = null;
+
  [
-  "expenseDescription","expenseCategory",
-  "expenseAmount","expenseNotes"
- ].forEach(id=>document.getElementById(id).value="");
+  "expenseDescription",
+  "expenseCategory",
+  "expenseAmount",
+  "expenseDate",
+  "expenseNotes"
+ ].forEach(id=>{
+  const el = document.getElementById(id);
+  if(el) el.value = "";
+ });
 
- document.getElementById("expenseDate").value=todayISO();
-
- editingExpenseId=null;
- document.getElementById("saveExpenseButton").textContent=t("saveExpense");
+ document.getElementById("saveExpenseButton").textContent = "حفظ المصروف";
  document.getElementById("cancelExpenseEdit").classList.add("hidden");
-}
-
-function cancelExpenseEdit(){
- resetExpenseForm();
- message("expenseMessage","");
 }
 
 async function saveExpense(){
@@ -1889,143 +1879,147 @@ async function saveExpense(){
   return;
  }
 
- const description=document.getElementById("expenseDescription").value.trim();
- const category=document.getElementById("expenseCategory").value.trim();
- const amountInput=document.getElementById("expenseAmount").value;
- const amount=Number(amountInput);
- const expenseDate=document.getElementById("expenseDate").value||todayISO();
- const notes=document.getElementById("expenseNotes").value.trim();
+ const description = document.getElementById("expenseDescription").value.trim();
+ const category = document.getElementById("expenseCategory").value;
+ const rawAmount = document.getElementById("expenseAmount").value;
+ const amount = Number(rawAmount);
+ const date = document.getElementById("expenseDate").value;
+ const notes = document.getElementById("expenseNotes").value.trim();
+ const branch_id = expenseBranchId();
 
- const branchId=currentProfile.role==="owner"
-  ?document.getElementById("expenseBranch").value
-  :currentProfile.branch_id;
-
- if(!category||amountInput===""||!Number.isFinite(amount)||amount<=0||!branchId){
+ if(!description || rawAmount === "" || !date || !branch_id ||
+    !Number.isFinite(amount) || amount <= 0){
   message("expenseMessage",t("fillFields"));
   return;
  }
 
- const payload={
-  branch_id:branchId,
-  description:description||null,
+ const payload = {
+  description,
   category,
   amount,
-  expense_date:expenseDate,
-  notes:notes||null
+  date,
+  notes,
+  branch_id
  };
 
- const result=editingExpenseId
-  ?await db.from("expenses").update(payload).eq("id",editingExpenseId)
-  :await db.from("expenses").insert(payload);
+ let result;
+
+ if(editingExpenseId){
+  result = await db.from("expenses").update(payload).eq("id",editingExpenseId);
+ }else{
+  result = await db.from("expenses").insert(payload);
+ }
 
  if(result.error){
   message("expenseMessage",result.error.message);
   return;
  }
 
- message("expenseMessage",editingExpenseId?t("expenseUpdated"):t("expenseSaved"));
+ message("expenseMessage","تم حفظ المصروف بنجاح");
  resetExpenseForm();
  await loadExpenses();
 }
 
 async function loadExpenses(){
- const body=document.getElementById("expensesBody");
- if(!body)return;
+ if(!currentProfile || !["owner","branch_manager"].includes(currentProfile.role)) return;
 
- body.innerHTML="";
-
- let query=db.from("expenses")
+ let query = db.from("expenses")
   .select("*")
-  .order("expense_date",{ascending:false});
+  .order("date",{ascending:false});
 
- if(currentProfile?.role!=="owner"){
-  query=query.eq("branch_id",currentProfile.branch_id);
+ if(currentProfile.role !== "owner"){
+  query = query.eq("branch_id",currentProfile.branch_id);
  }
 
- const {data,error}=await query;
+ const {data,error} = await query;
 
  if(error){
   message("expenseMessage",error.message);
   return;
  }
 
- expensesCache=data||[];
+ expensesCache = data || [];
  renderExpenses();
 }
 
 function renderExpenses(){
- const body=document.getElementById("expensesBody");
- if(!body)return;
+ const body = document.getElementById("expensesBody");
+ if(!body) return;
 
- body.innerHTML="";
-
- const branchNames={};
- branchesCache.forEach(branch=>branchNames[branch.id]=branch.name);
+ body.innerHTML = "";
 
  expensesCache.forEach(expense=>{
-  const tr=document.createElement("tr");
+  const tr = document.createElement("tr");
+
+  const branch = branchesCache.find(b=>b.id === expense.branch_id);
 
   [
-   expense.expense_date,
-   branchNames[expense.branch_id]||"—",
-   expense.description||"—",
+   expense.date,
+   expense.description,
    expense.category,
+   branch?.name || "—",
    money(expense.amount)
   ].forEach(value=>{
-   const td=document.createElement("td");
-   td.textContent=value??"";
+   const td = document.createElement("td");
+   td.textContent = value ?? "";
    tr.appendChild(td);
   });
 
-  const actions=document.createElement("td");
-  const wrap=document.createElement("div");
-  wrap.className="actions";
+  const actions = document.createElement("td");
 
-  const edit=document.createElement("button");
-  edit.className="light";
-  edit.textContent=t("edit");
-  edit.onclick=()=>editExpense(expense.id);
+  const edit = document.createElement("button");
+  edit.textContent = "تعديل";
+  edit.className = "light";
+  edit.onclick = ()=>editExpense(expense.id);
 
-  wrap.appendChild(edit);
-  actions.appendChild(wrap);
+  const del = document.createElement("button");
+  del.textContent = "حذف";
+  del.className = "danger";
+  del.onclick = ()=>deleteExpense(expense.id);
+
+  actions.append(edit,del);
   tr.appendChild(actions);
-
   body.appendChild(tr);
  });
-
- if(!expensesCache.length){
-  const tr=document.createElement("tr");
-  const td=document.createElement("td");
-  td.colSpan=6;
-  td.textContent=t("noData");
-  tr.appendChild(td);
-  body.appendChild(tr);
- }
 }
 
 function editExpense(id){
- const expense=expensesCache.find(x=>String(x.id)===String(id));
- if(!expense)return;
+ const expense = expensesCache.find(e=>e.id === id);
+ if(!expense) return;
 
- editingExpenseId=expense.id;
+ editingExpenseId = id;
 
- if(currentProfile.role==="owner"){
-  document.getElementById("expenseBranch").value=expense.branch_id;
+ document.getElementById("expenseDescription").value = expense.description || "";
+ document.getElementById("expenseCategory").value = expense.category || "";
+ document.getElementById("expenseAmount").value = expense.amount || "";
+ document.getElementById("expenseDate").value = expense.date || "";
+ document.getElementById("expenseNotes").value = expense.notes || "";
+
+ if(currentProfile?.role === "owner"){
+  document.getElementById("expenseBranch").value = expense.branch_id;
  }
 
- document.getElementById("expenseDescription").value=expense.description||"";
- document.getElementById("expenseCategory").value=expense.category||"";
- document.getElementById("expenseAmount").value=expense.amount;
- document.getElementById("expenseDate").value=expense.expense_date;
- document.getElementById("expenseNotes").value=expense.notes||"";
-
- document.getElementById("saveExpenseButton").textContent=t("save");
+ document.getElementById("saveExpenseButton").textContent = "تحديث المصروف";
  document.getElementById("cancelExpenseEdit").classList.remove("hidden");
 }
 
-/* ================================
-   18. التقارير والفترات الزمنية
-================================ */
+async function deleteExpense(id){
+ if(!confirm("هل تريد حذف هذا المصروف؟")) return;
+
+ const {error} = await db.from("expenses").delete().eq("id",id);
+
+ if(error){
+  alert(error.message);
+  return;
+ }
+
+ await loadExpenses();
+}
+
+/* =====================================
+   15. التقارير
+===================================== */
+
 function localDateString(date){
  return date.getFullYear()+"-"+
   String(date.getMonth()+1).padStart(2,"0")+"-"+
@@ -2033,317 +2027,185 @@ function localDateString(date){
 }
 
 function applyReportPeriod(){
- const period=document.getElementById("reportPeriod").value;
- const now=new Date();
+ const period = document.getElementById("reportPeriod")?.value;
+ const today = new Date();
+ let from = new Date(today);
+ let to = new Date(today);
 
- let from=new Date(now);
- let to=new Date(now);
-
- if(period==="today"){
-  // اليوم الحالي
- }else if(period==="week"){
-  const day=(now.getDay()+6)%7;
-  from.setDate(now.getDate()-day);
- }else if(period==="month"){
-  from=new Date(now.getFullYear(),now.getMonth(),1);
- }else if(period==="year"){
-  from=new Date(now.getFullYear(),0,1);
- }else{
+ if(period === "today"){
+  // اليوم
+ }else if(period === "week"){
+  const day = (today.getDay()+6)%7;
+  from.setDate(today.getDate()-day);
+ }else if(period === "month"){
+  from.setDate(1);
+ }else if(period === "year"){
+  from.setMonth(0,1);
+ }else if(period === "custom"){
   return;
  }
 
- document.getElementById("reportFrom").value=localDateString(from);
- document.getElementById("reportTo").value=localDateString(to);
-}
-
-function omanDateStart(dateString){
- return dateString+"T00:00:00+04:00";
-}
-
-function omanDateEndExclusive(dateString){
- const d=new Date(dateString+"T00:00:00+04:00");
- d.setDate(d.getDate()+1);
- return localDateString(d)+"T00:00:00+04:00";
+ document.getElementById("reportFrom").value = localDateString(from);
+ document.getElementById("reportTo").value = localDateString(to);
 }
 
 async function loadReport(){
- if(!currentProfile)return;
+ if(!currentProfile) return;
 
- const from=document.getElementById("reportFrom").value;
- const to=document.getElementById("reportTo").value;
+ const from = document.getElementById("reportFrom").value;
+ const to = document.getElementById("reportTo").value;
 
- if(!from||!to||from>to){
-  message("reportMessage",t("fillFields"));
+ if(!from || !to || from > to){
+  message("reportMessage","يرجى تحديد فترة صحيحة");
   return;
  }
 
  message("reportMessage",t("loading"));
 
- let ordersQuery=db.from("orders")
-  .select("*")
-  .gte("received_at",omanDateStart(from))
-  .lt("received_at",omanDateEndExclusive(to))
-  .order("received_at",{ascending:false});
+ let ordersQuery = db.from("orders").select("*")
+  .gte("received_at",from+"T00:00:00")
+  .lt("received_at",new Date(new Date(to+"T00:00:00").getTime()+86400000).toISOString());
 
- let expensesQuery=db.from("expenses")
-  .select("*")
-  .gte("expense_date",from)
-  .lte("expense_date",to)
-  .order("expense_date",{ascending:false});
+ let expensesQuery = db.from("expenses").select("*")
+  .gte("date",from)
+  .lte("date",to);
 
- if(currentProfile.role!=="owner"){
-  ordersQuery=ordersQuery.eq("branch_id",currentProfile.branch_id);
-  expensesQuery=expensesQuery.eq("branch_id",currentProfile.branch_id);
+ if(currentProfile.role !== "owner"){
+  ordersQuery = ordersQuery.eq("branch_id",currentProfile.branch_id);
+  expensesQuery = expensesQuery.eq("branch_id",currentProfile.branch_id);
  }else{
-  const branch=document.getElementById("reportBranch").value;
-  if(branch&&branch!=="all"){
-   ordersQuery=ordersQuery.eq("branch_id",branch);
-   expensesQuery=expensesQuery.eq("branch_id",branch);
+  const branch = document.getElementById("reportBranch")?.value;
+  if(branch && branch !== "all"){
+   ordersQuery = ordersQuery.eq("branch_id",branch);
+   expensesQuery = expensesQuery.eq("branch_id",branch);
   }
  }
 
- const [ordersResult,expensesResult]=await Promise.all([
-  ordersQuery,expensesQuery
+ const [ordersResult,expensesResult] = await Promise.all([
+  ordersQuery,
+  expensesQuery
  ]);
 
- if(ordersResult.error||expensesResult.error){
-  message("reportMessage",t("reportError")+
-   (ordersResult.error?.message||expensesResult.error?.message));
+ if(ordersResult.error || expensesResult.error){
+  message("reportMessage",
+   ordersResult.error?.message || expensesResult.error?.message);
   return;
  }
 
- const orders=ordersResult.data||[];
- const expenses=expensesResult.data||[];
+ const orders = ordersResult.data || [];
+ const expenses = expensesResult.data || [];
 
- const validOrders=orders.filter(o=>o.status!=="cancelled");
- const revenue=validOrders.reduce((sum,o)=>sum+Number(o.total||0),0);
- const expenseTotal=expenses.reduce((sum,e)=>sum+Number(e.amount||0),0);
- const completed=orders.filter(o=>o.status==="delivered").length;
- const pending=orders.filter(o=>!["delivered","cancelled"].includes(o.status)).length;
+ const validOrders = orders.filter(o=>o.status !== "cancelled");
+ const revenue = validOrders.reduce((sum,o)=>sum+Number(o.total || 0),0);
+ const expenseTotal = expenses.reduce((sum,e)=>sum+Number(e.amount || 0),0);
 
- document.getElementById("rRevenue").textContent=money(revenue);
- document.getElementById("rExpenses").textContent=money(expenseTotal);
- document.getElementById("rNet").textContent=money(revenue-expenseTotal);
- document.getElementById("rCount").textContent=orders.length;
- document.getElementById("rCompleted").textContent=completed;
- document.getElementById("rPending").textContent=pending;
+ const completed = orders.filter(o=>o.status === "delivered").length;
+ const pending = orders.filter(o=>!["delivered","cancelled"].includes(o.status)).length;
 
- document.getElementById("reportRange").textContent=
-  t("fromDate")+": "+from+" — "+t("toDate")+": "+to;
+ document.getElementById("rRevenue").textContent = money(revenue);
+ document.getElementById("rExpenses").textContent = money(expenseTotal);
+ document.getElementById("rNet").textContent = money(revenue-expenseTotal);
+ document.getElementById("rCount").textContent = orders.length;
+ document.getElementById("rCompleted").textContent = completed;
+ document.getElementById("rPending").textContent = pending;
 
- const ordersBody=document.getElementById("reportOrdersBody");
- ordersBody.innerHTML="";
+ document.getElementById("reportRange").textContent = "الفترة: "+from+" إلى "+to;
+
+ const ordersBody = document.getElementById("reportOrdersBody");
+ ordersBody.innerHTML = "";
 
  orders.forEach(order=>{
-  const tr=document.createElement("tr");
+  const tr = document.createElement("tr");
 
   [
-   order.order_number,
-   order.received_at?new Date(order.received_at).toLocaleString(language==="ar"?"ar-OM":"en-GB"):"",
-   order.customer_name,
-   order.service_name,
+   order.order_number || order.id,
+   order.received_at || "",
+   order.customer_name || "",
    statusText(order.status),
    money(order.total)
   ].forEach(value=>{
-   const td=document.createElement("td");
-   td.textContent=value??"";
+   const td = document.createElement("td");
+   td.textContent = value;
    tr.appendChild(td);
   });
 
   ordersBody.appendChild(tr);
  });
 
- const expensesBody=document.getElementById("reportExpensesBody");
- expensesBody.innerHTML="";
+ const expensesBody = document.getElementById("reportExpensesBody");
+ expensesBody.innerHTML = "";
 
  expenses.forEach(expense=>{
-  const tr=document.createElement("tr");
+  const tr = document.createElement("tr");
 
   [
-   expense.expense_date,
-   expense.description||"—",
+   expense.date,
+   expense.description,
    expense.category,
    money(expense.amount)
   ].forEach(value=>{
-   const td=document.createElement("td");
-   td.textContent=value??"";
+   const td = document.createElement("td");
+   td.textContent = value ?? "";
    tr.appendChild(td);
   });
 
   expensesBody.appendChild(tr);
  });
 
- message("reportMessage","");
+ message("reportMessage","تم تحميل التقرير");
 }
 
-/* ================================
-   19. إعدادات المغسلة والشعار
-================================ */
-document.getElementById("laundryLogoInput").addEventListener("change",event=>{
- const file=event.target.files?.[0];
- if(!file)return;
+/* =====================================
+   16. تسجيل الخروج وتهيئة التطبيق
+===================================== */
 
- if(!file.type.startsWith("image/")){
-  message("settingsMessage","يرجى اختيار ملف صورة.");
-  return;
- }
-
- if(file.size>2*1024*1024){
-  message("settingsMessage","حجم الشعار يجب ألا يتجاوز 2MB.");
-  event.target.value="";
-  return;
- }
-
- const reader=new FileReader();
-
- reader.onload=()=>{
-  const preview=document.getElementById("settingsLogoPreview");
-  preview.src=reader.result;
-  preview.classList.remove("hidden");
- };
-
- reader.readAsDataURL(file);
-});
-
-async function saveLaundrySettings(){
- if(currentProfile?.role!=="owner"){
-  message("settingsMessage",t("noPermission"));
-  return;
- }
-
- const name=document.getElementById("laundryNameInput").value.trim();
- const file=document.getElementById("laundryLogoInput").files?.[0];
-
- if(!name){
-  message("settingsMessage",t("fillFields"));
-  return;
- }
-
- message("settingsMessage",t("loading"));
-
- let logoUrl=laundrySettings.logo_url;
-
- try{
-  if(file){
-   const extension=file.name.split(".").pop().toLowerCase();
-   const filePath="branding/laundry-logo-"+Date.now()+"."+extension;
-
-   const {error:uploadError}=await db.storage
-    .from("laundry-assets")
-    .upload(filePath,file,{upsert:true,contentType:file.type});
-
-   if(uploadError)throw uploadError;
-
-   const {data:publicData}=db.storage
-    .from("laundry-assets")
-    .getPublicUrl(filePath);
-
-   logoUrl=publicData.publicUrl;
-  }
-
-  const {error}=await db.from("laundry_settings").upsert({
-   id:1,
-   laundry_name:name,
-   logo_url:logoUrl
-  },{onConflict:"id"});
-
-  if(error)throw error;
-
-  laundrySettings={laundry_name:name,logo_url:logoUrl};
-  applyLaundryBranding();
-
-  message("settingsMessage",t("settingsSaved"));
-
- }catch(error){
-  message("settingsMessage",t("serviceError")+error.message);
- }
-}
-
-async function removeLaundryLogo(){
- if(currentProfile?.role!=="owner")return;
-
- if(!confirm(t("removeLogo")+"?"))return;
-
- const {error}=await db.from("laundry_settings")
-  .update({logo_url:null})
-  .eq("id",1);
-
- if(error){
-  message("settingsMessage",error.message);
-  return;
- }
-
- laundrySettings.logo_url=null;
- applyLaundryBranding();
-
- document.getElementById("laundryLogoInput").value="";
- message("settingsMessage",t("logoRemoved"));
-}
-
-/* ================================
-   20. تسجيل الخروج واستعادة الجلسة
-================================ */
 async function logout(){
  await db.auth.signOut();
-
- currentUser=null;
- currentProfile=null;
-
- ordersCache=[];
- customersCache=[];
- expensesCache=[];
- servicesCache=[];
-
- document.getElementById("appSection").classList.add("hidden");
- document.getElementById("loginSection").classList.remove("hidden");
- document.getElementById("recoverySection").classList.add("hidden");
-
- document.getElementById("email").value="";
- document.getElementById("password").value="";
-
- [
-  "usersNav","servicesNav","expensesNav",
-  "settingsNav","ownerBranchArea","reportBranchWrap"
- ].forEach(id=>{
-  document.getElementById(id)?.classList.add("hidden");
- });
-
- message("loginMessage","");
+ location.reload();
 }
 
-db.auth.onAuthStateChange((event,session)=>{
- if(event==="PASSWORD_RECOVERY"){
-  document.getElementById("loginSection").classList.add("hidden");
-  document.getElementById("recoverySection").classList.remove("hidden");
-  return;
+db.auth.onAuthStateChange(async(event,session)=>{
+ if(event === "PASSWORD_RECOVERY"){
+  document.getElementById("recoverySection")?.classList.remove("hidden");
  }
 
- if(event==="SIGNED_OUT"){
-  currentUser=null;
-  currentProfile=null;
+ if(event === "SIGNED_OUT"){
+  currentUser = null;
+  currentProfile = null;
  }
 });
 
 async function initializeApp(){
- applyLanguage();
-
- const {data,error}=await db.auth.getSession();
+ const {data,error} = await db.auth.getSession();
 
  if(error){
-  console.error("Session error:",error.message);
+  console.error(error);
   return;
  }
 
- if(data?.session?.user){
-  currentUser=data.session.user;
+ if(data.session){
+  currentUser = data.session.user;
   await loadProfile();
  }else{
-  await loadLaundrySettings();
+  document.getElementById("loginSection")?.classList.remove("hidden");
+  document.getElementById("appSection")?.classList.add("hidden");
+ }
+
+ const dateInput = document.getElementById("expenseDate");
+ if(dateInput && !dateInput.value) dateInput.value = todayISO();
+
+ const reportFrom = document.getElementById("reportFrom");
+ const reportTo = document.getElementById("reportTo");
+
+ if(reportFrom && reportTo){
+  applyReportPeriod();
  }
 }
 
-document.addEventListener("DOMContentLoaded",initializeApp);
+initializeApp();
+
 </script>
 </body>
-</html> 
+</html>
+
   
